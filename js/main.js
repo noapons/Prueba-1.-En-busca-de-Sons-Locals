@@ -1,0 +1,214 @@
+import * as THREE from 'three';
+import { CONFIG } from './config.js';
+import { FASES, crearEstadoInicial, reiniciarEstado } from './estado.js';
+import { crearEscena3D } from './escena.js';
+import {
+  crearJugador3D,
+  reiniciarJugador,
+  moverJugadorLinea,
+  actualizarJugador3D,
+} from './jugador.js';
+import { crearEntidadesNivel3D, comprobarColisiones } from './entidades.js';
+import { registrarControles } from './controles.js';
+import { crearHud } from './hud.js';
+import { audio } from './audio.js';
+
+const canvas = document.getElementById('juego-canvas');
+const marcoCanvas = canvas.parentElement;
+
+const isSoftwareGl = (() => {
+  const gl = document.createElement('canvas').getContext('webgl2');
+  if (!gl) return true;
+  const ext = gl.getExtension('WEBGL_debug_renderer_info');
+  const param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
+  const gpu = String(gl.getParameter(param));
+  gl.getExtension('WEBGL_lose_context')?.loseContext();
+  return /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
+})();
+
+const renderer = new THREE.WebGLRenderer({
+  canvas,
+  antialias: !isSoftwareGl,
+  powerPreference: 'high-performance',
+});
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.08;
+renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+renderer.shadowMap.enabled = !isSoftwareGl;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const camera = new THREE.PerspectiveCamera(CONFIG.camara.fov, 16 / 9, 0.5, 120);
+
+const estado = crearEstadoInicial();
+const escena3D = crearEscena3D(renderer, isSoftwareGl);
+const jugador = crearJugador3D(escena3D.scene);
+let entidadesCtrl = crearEntidadesNivel3D(escena3D.scene);
+
+const _proyeccion = new THREE.Vector3();
+let anchoVista = 1;
+let altoVista = 1;
+let camZActual = CONFIG.camara.distanciaZ;
+let camDesfaseXActual = CONFIG.camara.desfaseX;
+
+function ajustarTamanoRenderer() {
+  const rect = marcoCanvas.getBoundingClientRect();
+  if (rect.width <= 0 || rect.height <= 0) return;
+
+  anchoVista = rect.width;
+  altoVista = rect.height;
+
+  const aspect = rect.width / rect.height;
+  camera.aspect = aspect;
+
+  // En pantallas estrechas alejar suavemente la cámara para ver bien las 5 líneas y obstáculos por delante
+  const factorEstrecho = aspect < 1.35 ? 1.35 / Math.max(0.6, aspect) : 1;
+  camZActual = CONFIG.camara.distanciaZ * factorEstrecho;
+  camDesfaseXActual = CONFIG.camara.desfaseX * Math.min(1.15, factorEstrecho);
+
+  camera.updateProjectionMatrix();
+  renderer.setSize(rect.width, rect.height, false);
+}
+
+function obtenerPosicionPantallaJugador() {
+  _proyeccion.set(jugador.xMundo, jugador.yActual + 1.05, 0).project(camera);
+  return {
+    x: (_proyeccion.x * 0.5 + 0.5) * anchoVista,
+    y: (-_proyeccion.y * 0.5 + 0.5) * altoVista,
+  };
+}
+
+function iniciarPartida() {
+  audio.asegurarContexto();
+  reiniciarEstado(estado);
+  reiniciarJugador(jugador);
+  entidadesCtrl.destruir();
+  entidadesCtrl = crearEntidadesNivel3D(escena3D.scene);
+  hud.limpiarAvisos();
+  estado.fase = FASES.JUGANDO;
+  hud.actualizar(estado);
+}
+
+function alternarSonido() {
+  estado.sonidoActivo = !estado.sonidoActivo;
+  audio.establecerActivo(estado.sonidoActivo);
+  if (estado.sonidoActivo) {
+    audio.asegurarContexto();
+  }
+  hud.actualizar(estado);
+}
+
+const hud = crearHud({
+  onIniciar: iniciarPartida,
+  onReintentar: iniciarPartida,
+  onAlternarSonido: alternarSonido,
+});
+
+registrarControles(marcoCanvas, (deltaLinea) => {
+  if (estado.fase !== FASES.JUGANDO) return;
+  if (moverJugadorLinea(jugador, deltaLinea)) {
+    audio.cambioLinea();
+  }
+});
+
+let contextoPerdido = false;
+canvas.addEventListener('webglcontextlost', (e) => {
+  e.preventDefault();
+  contextoPerdido = true;
+});
+canvas.addEventListener('webglcontextrestored', () => {
+  contextoPerdido = false;
+});
+
+window.addEventListener('resize', ajustarTamanoRenderer);
+ajustarTamanoRenderer();
+hud.actualizar(estado);
+
+let frameId = 0;
+let ultimoTiempo = performance.now();
+
+function afterDraw(cb) {
+  const gl = renderer.getContext();
+  if (!gl || typeof gl.fenceSync !== 'function') {
+    frameId = window.setTimeout(cb, 80);
+    return;
+  }
+  const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+  gl.flush();
+  const poll = () => {
+    const state = sync && gl.getSyncParameter(sync, gl.SYNC_STATUS);
+    if (state === gl.UNSIGNALED) {
+      frameId = window.setTimeout(poll, 5);
+    } else {
+      if (sync) gl.deleteSync(sync);
+      frameId = window.setTimeout(cb, 80);
+    }
+  };
+  frameId = window.setTimeout(poll, 5);
+}
+
+function buclePrincipal() {
+  const ahora = performance.now();
+  const dt = Math.min(0.05, Math.max(0, (ahora - ultimoTiempo) / 1000));
+  ultimoTiempo = ahora;
+
+  if (estado.fase === FASES.JUGANDO) {
+    estado.tiempoTranscurrido += dt;
+    estado.velocidadActual = Math.min(
+      CONFIG.velocidad.maxima,
+      estado.velocidadActual + CONFIG.velocidad.incrementoPorSegundo * dt
+    );
+    estado.distanciaRecorrida += estado.velocidadActual * dt;
+
+    actualizarJugador3D(jugador, dt, estado.distanciaRecorrida, estado.velocidadActual);
+    comprobarColisiones(entidadesCtrl.entidades, jugador, estado, (texto, color) => {
+      const pos = obtenerPosicionPantallaJugador();
+      hud.mostrarAviso(texto, color, pos.x, pos.y);
+    });
+
+    if (estado.vidas <= 0) {
+      estado.fase = FASES.DERROTA;
+      audio.derrota();
+    } else if (estado.distanciaRecorrida >= CONFIG.nivel.distanciaMeta) {
+      estado.distanciaRecorrida = CONFIG.nivel.distanciaMeta;
+      if (estado.discos >= CONFIG.nivel.totalDiscos) {
+        estado.fase = FASES.VICTORIA;
+        audio.victoria();
+      } else {
+        estado.fase = FASES.INCOMPLETO;
+        audio.derrota();
+      }
+    }
+
+    hud.actualizar(estado);
+  } else {
+    estado.tiempoTranscurrido += dt * 0.5;
+  }
+
+  entidadesCtrl.actualizar(estado.tiempoTranscurrido);
+  escena3D.actualizar(estado.distanciaRecorrida, estado.tiempoTranscurrido, jugador.lineaObjetivo);
+
+  const centroX = estado.distanciaRecorrida + camDesfaseXActual;
+  camera.position.set(centroX, CONFIG.camara.desfaseY, camZActual);
+  camera.lookAt(centroX, 0, 0);
+
+  if (!contextoPerdido) {
+    renderer.render(escena3D.scene, camera);
+  }
+
+  if (isSoftwareGl) {
+    afterDraw(buclePrincipal);
+  } else {
+    frameId = requestAnimationFrame(buclePrincipal);
+  }
+}
+
+window.addEventListener('beforeunload', () => {
+  cancelAnimationFrame(frameId);
+  clearTimeout(frameId);
+  entidadesCtrl.destruir();
+  escena3D.destruir();
+  renderer.dispose();
+});
+
+buclePrincipal();

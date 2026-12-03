@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>En busca de Sons Locals — Odisea Funkypunk</title>
+    <meta
+      name="description"
+      content="Videojuego arcade 3D de recorrido lateral sobre música emergente de Castellón. Ayuda a Josep Il·lusió a recoger los 8 discos de Sanspok."
+    />
+    <meta property="og:title" content="En busca de Sons Locals — Odisea Funkypunk" />
+    <meta
+      property="og:description"
+      content="Videojuego arcade 3D de recorrido lateral sobre música emergente de Castellón. Nivel 1: Odisea Funkypunk de Sanspok."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/estilos.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div class="aplicacion">
+      <header class="barra-superior" aria-label="Información de partida">
+        <div class="marca">
+          <span class="marca-titulo">En busca de Sons Locals</span>
+          <span class="marca-separador" aria-hidden="true">·</span>
+          <span class="marca-nivel">Nivel 1: Odisea Funkypunk — Sanspok</span>
+        </div>
+
+        <div class="marcadores" aria-live="polite">
+          <div class="marcador" id="hud-vidas" aria-label="Vidas">
+            <span class="marcador-etiqueta">Vidas</span>
+            <span class="vidas-corazones" id="vidas-iconos" aria-hidden="true"></span>
+            <span class="marcador-valor" id="vidas-texto">3/3</span>
+          </div>
+
+          <span class="marcador-divisor" aria-hidden="true"></span>
+
+          <div class="marcador" id="hud-discos" aria-label="Discos de Sanspok">
+            <span class="marcador-etiqueta">Discos</span>
+            <img
+              src="assets/disco-sanspok.svg"
+              alt=""
+              class="icono-disco-hud"
+              width="20"
+              height="20"
+            />
+            <span class="marcador-valor" id="discos-texto">0/8</span>
+          </div>
+
+          <span class="marcador-divisor" aria-hidden="true"></span>
+
+          <div class="marcador" id="hud-puntos" aria-label="Puntos">
+            <span class="marcador-etiqueta">Notas</span>
+            <span class="marcador-valor" id="puntos-texto">0</span>
+            <span class="marcador-sub" id="proxima-vida-texto">(0/10 vida)</span>
+          </div>
+        </div>
+
+        <div class="acciones-barra">
+          <button
+            type="button"
+            class="boton-secundario"
+            id="btn-sonido"
+            aria-pressed="false"
+            title="Activar o silenciar sonido"
+          >
+            Sonido: Sí
+          </button>
+        </div>
+      </header>
+
+      <main class="escenario-contenedor">
+        <div class="marco-canvas">
+          <canvas
+            id="juego-canvas"
+            aria-label="Pentagrama musical 3D de Odisea Funkypunk"
+          ></canvas>
+
+          <div class="capa-avisos" id="capa-avisos" aria-hidden="true"></div>
+
+          <!-- Pantalla de inicio -->
+          <section
+            class="pantalla-superpuesta activa"
+            id="pantalla-inicio"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="titulo-inicio"
+          >
+            <div class="tarjeta-modal">
+              <p class="sobretitulo">Castellón · Nivel 1 · Sanspok</p>
+              <h1 class="titulo-principal" id="titulo-inicio">Odisea Funkypunk</h1>
+              <p class="descripcion-modal">
+                Acompaña a <strong>Josep Il·lusió</strong> por el pentagrama 3D encantado.
+                Recoge los <strong>8 discos enteros</strong> de Sanspok y llega a la meta.
+              </p>
+
+              <div class="reglas-resumen">
+                <div class="regla-item">
+                  <strong>Controles:</strong> Flechas ↑ y ↓ (o desliza arriba/abajo en pantalla táctil).
+                </div>
+                <div class="regla-item">
+                  <strong>Notas:</strong> +1 punto. Cada 10 puntos recuperas 1 vida (máximo 3).
+                </div>
+                <div class="regla-item">
+                  <strong>Peligros:</strong> Cable roto (−1 vida) · Vinilo roto (−1 disco recogido).
+                </div>
+              </div>
+
+              <button type="button" class="boton-primario" id="btn-jugar">
+                Empezar nivel
+              </button>
+            </div>
+          </section>
+
+          <!-- Pantalla de victoria -->
+          <section
+            class="pantalla-superpuesta"
+            id="pantalla-victoria"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="titulo-victoria"
+            hidden
+          >
+            <div class="tarjeta-modal">
+              <p class="sobretitulo">Nivel completado · Sanspok</p>
+              <h2 class="titulo-principal" id="titulo-victoria">¡Odisea Funkypunk superada!</h2>
+              <p class="descripcion-modal">
+                Josep Il·lusió ha cruzado la meta con los 8 discos de Sanspok intactos.
+              </p>
+              <div class="resumen-final">
+                <span>Discos: <strong id="victoria-discos">8/8</strong></span>
+                <span aria-hidden="true">·</span>
+                <span>Notas: <strong id="victoria-puntos">0</strong></span>
+                <span aria-hidden="true">·</span>
+                <span>Vidas: <strong id="victoria-vidas">3/3</strong></span>
+              </div>
+              <button type="button" class="boton-primario" id="btn-reintentar-victoria">
+                Jugar de nuevo
+              </button>
+            </div>
+          </section>
+
+          <!-- Pantalla de meta sin los 8 discos -->
+          <section
+            class="pantalla-superpuesta"
+            id="pantalla-incompleto"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="titulo-incompleto"
+            hidden
+          >
+            <div class="tarjeta-modal">
+              <p class="sobretitulo">Meta alcanzada</p>
+              <h2 class="titulo-principal" id="titulo-incompleto">Nivel no completado</h2>
+              <p class="descripcion-modal" id="incompleto-mensaje">
+                Has llegado a la meta, pero necesitas los 8 discos de Sanspok para completar Odisea Funkypunk.
+              </p>
+              <div class="resumen-final">
+                <span>Discos: <strong id="incompleto-discos">0/8</strong></span>
+                <span aria-hidden="true">·</span>
+                <span>Notas: <strong id="incompleto-puntos">0</strong></span>
+              </div>
+              <button type="button" class="boton-primario" id="btn-reintentar-incompleto">
+                Reintentar
+              </button>
+            </div>
+          </section>
+
+          <!-- Pantalla de derrota -->
+          <section
+            class="pantalla-superpuesta"
+            id="pantalla-derrota"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="titulo-derrota"
+            hidden
+          >
+            <div class="tarjeta-modal">
+              <p class="sobretitulo">Sin vidas</p>
+              <h2 class="titulo-principal" id="titulo-derrota">Has perdido</h2>
+              <p class="descripcion-modal">
+                Los cables rotos han detenido el paso de Josep Il·lusió por el pentagrama.
+              </p>
+              <div class="resumen-final">
+                <span>Discos: <strong id="derrota-discos">0/8</strong></span>
+                <span aria-hidden="true">·</span>
+                <span>Notas: <strong id="derrota-puntos">0</strong></span>
+              </div>
+              <button type="button" class="boton-primario" id="btn-reintentar-derrota">
+                Reintentar
+              </button>
+            </div>
+          </section>
+        </div>
+      </main>
+
+      <footer class="barra-inferior">
+        <span class="ayuda-controles">
+          Teclado: ↑ / ↓ para cambiar de línea · Táctil: deslizar arriba o abajo
+        </span>
+        <span class="progreso-meta" id="progreso-texto">Meta: 0%</span>
+      </footer>
+    </div>
+
+    <script type="module" src="js/main.js"></script>
+  </body>
+</html>
