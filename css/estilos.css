@@ -9,9 +9,7 @@
   --blanco-suave: #f7fbff;
   --mandarina: #f97316;
   --mandarina-oscura: #c2410c;
-  --rosa-flor: #db2777;
   --peligro: #dc2626;
-  --exito: #0f766e;
 
   --fuente-titulo: "Fraunces", Georgia, serif;
   --fuente-cuerpo: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
@@ -28,7 +26,7 @@ body {
   margin: 0;
   padding: 0;
   height: 100%;
-  background: linear-gradient(180deg, var(--azul-cielo-claro) 0%, var(--blanco) 100%);
+  background: var(--azul-cielo-claro);
   color: var(--azul-profundo);
   font-family: var(--fuente-cuerpo);
   overflow: hidden;
@@ -40,6 +38,51 @@ body {
   flex-direction: column;
   height: 100dvh;
   width: 100%;
+  background: linear-gradient(180deg, var(--azul-cielo-claro) 0%, var(--blanco) 100%);
+  transition: background 0.35s ease;
+}
+
+/* Temas visuales por fase */
+.aplicacion.tema-verano {
+  --azul-cielo-claro: #e0f7fa;
+  --azul-borde: #7dd3fc;
+  --azul-suave: #0ea5e9;
+}
+
+.aplicacion.tema-pirata {
+  --azul-cielo-claro: #11131d;
+  --azul-borde: #334155;
+  --azul-suave: #ef4444;
+  background: linear-gradient(180deg, #0f111a 0%, #1e2433 100%);
+  color: #f8fafc;
+}
+
+.aplicacion.tema-pirata .barra-superior {
+  background-color: #161925;
+  border-bottom-color: #334155;
+}
+
+.aplicacion.tema-pirata .marca-titulo,
+.aplicacion.tema-pirata .marcador-valor,
+.aplicacion.tema-pirata .progreso-meta {
+  color: #f8fafc;
+}
+
+.aplicacion.tema-pirata .marca-nivel,
+.aplicacion.tema-pirata .marcador-etiqueta,
+.aplicacion.tema-pirata .marcador-sub,
+.aplicacion.tema-pirata .barra-inferior {
+  color: #cbd5e1;
+}
+
+.aplicacion.tema-pirata .boton-secundario {
+  background-color: #1e2433;
+  color: #f8fafc;
+  border-color: #475569;
+}
+
+.aplicacion.tema-pirata .pantalla-superpuesta {
+  background: rgba(15, 17, 26, 0.84);
 }
 
 /* Barra superior HUD */
@@ -100,7 +143,7 @@ body {
   font-size: 0.78rem;
   font-weight: 600;
   color: var(--azul-tinta);
-  opacity: 0.8;
+  opacity: 0.85;
 }
 
 .marcador-valor {
@@ -112,7 +155,7 @@ body {
 .marcador-sub {
   font-size: 0.78rem;
   color: var(--azul-tinta);
-  opacity: 0.8;
+  opacity: 0.85;
 }
 
 .marcador-divisor {
@@ -193,7 +236,7 @@ body {
 
 .boton-primario:focus-visible,
 .boton-secundario:focus-visible {
-  outline: 2px solid var(--azul-profundo);
+  outline: 2px solid var(--mandarina);
   outline-offset: 2px;
 }
 
@@ -216,7 +259,7 @@ body {
   border: 1px solid var(--azul-borde);
   border-radius: 16px;
   overflow: hidden;
-  box-shadow: 0 10px 30px rgba(16, 42, 67, 0.08);
+  box-shadow: 0 10px 30px rgba(16, 42, 67, 0.12);
   touch-action: none;
 }
 
@@ -255,15 +298,56 @@ body {
   }
 }
 
+/* Guía discreta de Equipo Sons Locals durante el juego */
+.guia-en-juego {
+  position: absolute;
+  left: 16px;
+  bottom: 14px;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  max-width: 460px;
+  pointer-events: none;
+}
+
+.guia-en-juego[hidden] {
+  display: none;
+}
+
+.guia-avatar-mini {
+  border-radius: 10px;
+  background-color: #ffffff;
+  border: 1px solid #b6dcf5;
+  flex-shrink: 0;
+}
+
+.guia-bocadillo-mini {
+  background-color: rgba(255, 255, 255, 0.94);
+  color: #102a43;
+  border: 1px solid #b6dcf5;
+  border-radius: 12px 12px 12px 2px;
+  padding: 8px 12px;
+  font-size: 0.84rem;
+  line-height: 1.4;
+  box-shadow: 0 6px 18px rgba(16, 42, 67, 0.14);
+}
+
+.guia-autor {
+  color: #0284c7;
+}
+
 /* Pantallas superpuestas sin backdrop-filter sobre WebGL */
 .pantalla-superpuesta {
   position: absolute;
   inset: 0;
+  z-index: 4;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 24px;
+  padding: 20px;
   background: rgba(234, 246, 255, 0.86);
+  overflow-y: auto;
 }
 
 .pantalla-superpuesta[hidden] {
@@ -272,51 +356,132 @@ body {
 
 .tarjeta-modal {
   width: 100%;
-  max-width: 540px;
-  background-color: var(--blanco);
-  border: 1px solid var(--azul-borde);
+  max-width: 520px;
+  background-color: #ffffff;
+  color: #102a43;
+  border: 1px solid #b6dcf5;
   border-radius: 14px;
-  padding: 32px;
+  padding: 28px;
   text-align: center;
-  box-shadow: 0 14px 36px rgba(16, 42, 67, 0.1);
+  box-shadow: 0 14px 36px rgba(16, 42, 67, 0.14);
+}
+
+.tarjeta-amplia {
+  max-width: 660px;
 }
 
 .sobretitulo {
-  margin: 0 0 8px 0;
+  margin: 0 0 6px 0;
   font-size: 0.85rem;
   font-weight: 600;
-  color: var(--azul-tinta);
+  color: #243b53;
 }
 
 .titulo-principal {
-  margin: 0 0 14px 0;
+  margin: 0 0 16px 0;
   font-family: var(--fuente-titulo);
-  font-size: clamp(1.75rem, 3vw, 2.35rem);
+  font-size: clamp(1.65rem, 2.8vw, 2.25rem);
   line-height: 1.15;
-  color: var(--azul-profundo);
+  color: #102a43;
   text-wrap: balance;
 }
 
 .descripcion-modal {
-  margin: 0 0 20px 0;
-  font-size: 1rem;
+  margin: 0 0 18px 0;
+  font-size: 0.98rem;
   line-height: 1.55;
-  color: var(--azul-tinta);
+  color: #243b53;
 }
 
-.reglas-resumen {
+/* Bloque PNJ Equipo Sons Locals + bocadillo de diálogo */
+.pnj-bloque {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 18px;
+  text-align: left;
+}
+
+.pnj-ilustracion {
+  flex-shrink: 0;
+  border-radius: 12px;
+  background-color: #f7fbff;
+}
+
+.pnj-bocadillo {
+  flex: 1;
+  background-color: #f7fbff;
+  border: 1px solid #b6dcf5;
+  border-radius: 14px 14px 14px 4px;
+  padding: 12px 16px;
+}
+
+.pnj-etiqueta {
+  margin: 0 0 4px 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #0284c7;
+}
+
+.pnj-texto {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.48;
+  color: #102a43;
+}
+
+/* Tutorial visual */
+.tutorial-visual {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 22px;
+  text-align: left;
+}
+
+.tutorial-paso {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin-bottom: 24px;
-  padding: 16px;
-  background-color: var(--blanco-suave);
-  border: 1px solid var(--azul-borde);
+  gap: 6px;
+  padding: 12px;
+  background-color: #f7fbff;
+  border: 1px solid #d4ecfc;
   border-radius: 10px;
-  text-align: left;
-  font-size: 0.9rem;
-  line-height: 1.45;
-  color: var(--azul-tinta);
+}
+
+.tutorial-paso strong {
+  display: block;
+  font-size: 0.86rem;
+  color: #102a43;
+  margin-bottom: 2px;
+}
+
+.tutorial-paso p {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: #334e68;
+}
+
+.tutorial-teclas,
+.tutorial-icono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  min-width: 34px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  background-color: #e0f2fe;
+  color: #0369a1;
+}
+
+.tutorial-peligro {
+  background-color: #fee2e2;
+  color: #dc2626;
 }
 
 .resumen-final {
@@ -325,14 +490,43 @@ body {
   justify-content: center;
   flex-wrap: wrap;
   gap: 10px;
-  margin-bottom: 24px;
+  margin-bottom: 18px;
   padding: 12px 16px;
-  background-color: var(--blanco-suave);
-  border: 1px solid var(--azul-borde);
+  background-color: #f7fbff;
+  border: 1px solid #b6dcf5;
   border-radius: 10px;
   font-size: 0.95rem;
-  color: var(--azul-profundo);
+  color: #102a43;
   font-variant-numeric: tabular-nums;
+}
+
+/* Colección final */
+.coleccion-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 22px;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+
+.coleccion-fila {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background-color: #f7fbff;
+  border: 1px solid #b6dcf5;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  color: #102a43;
+}
+
+.coleccion-meta {
+  font-weight: 700;
+  color: #0284c7;
+  white-space: nowrap;
 }
 
 /* Barra inferior */
@@ -371,7 +565,20 @@ body {
   }
 
   .tarjeta-modal {
-    padding: 22px 18px;
+    padding: 20px 16px;
+  }
+
+  .pnj-bloque {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .tutorial-visual {
+    grid-template-columns: 1fr;
+  }
+
+  .guia-en-juego {
+    max-width: calc(100% - 32px);
   }
 
   .barra-inferior {
@@ -384,7 +591,8 @@ body {
   .corazon-icono,
   .boton-primario,
   .boton-secundario,
-  .aviso-flotante {
+  .aviso-flotante,
+  .aplicacion {
     transition: none;
     animation: none;
   }

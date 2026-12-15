@@ -1,34 +1,45 @@
-import { CONFIG } from './config.js';
+import { CONFIG, obtenerNivelConfig } from './config.js';
 import { FASES } from './estado.js';
 
 export function crearHud(callbacks) {
+  const aplicacion = document.getElementById('aplicacion');
+  const hudNivelTitulo = document.getElementById('hud-nivel-titulo');
   const vidasIconos = document.getElementById('vidas-iconos');
   const vidasTexto = document.getElementById('vidas-texto');
   const discosTexto = document.getElementById('discos-texto');
   const puntosTexto = document.getElementById('puntos-texto');
   const proximaVidaTexto = document.getElementById('proxima-vida-texto');
+  const barraCancionTexto = document.getElementById('barra-cancion-texto');
   const progresoTexto = document.getElementById('progreso-texto');
   const capaAvisos = document.getElementById('capa-avisos');
 
+  const guiaEnJuego = document.getElementById('guia-en-juego');
+  const guiaTextoEnJuego = document.getElementById('guia-texto-en-juego');
+
   const btnSonido = document.getElementById('btn-sonido');
   const btnJugar = document.getElementById('btn-jugar');
-  const btnReintentarVictoria = document.getElementById('btn-reintentar-victoria');
-  const btnReintentarIncompleto = document.getElementById('btn-reintentar-incompleto');
+  const btnSiguienteFase = document.getElementById('btn-siguiente-fase');
+  const btnReiniciarTodo = document.getElementById('btn-reiniciar-todo');
   const btnReintentarDerrota = document.getElementById('btn-reintentar-derrota');
 
   const pantallas = {
     [FASES.INICIO]: document.getElementById('pantalla-inicio'),
-    [FASES.VICTORIA]: document.getElementById('pantalla-victoria'),
-    [FASES.INCOMPLETO]: document.getElementById('pantalla-incompleto'),
+    [FASES.VICTORIA_FASE]: document.getElementById('pantalla-victoria-fase'),
+    [FASES.VICTORIA_FINAL]: document.getElementById('pantalla-victoria-final'),
     [FASES.DERROTA]: document.getElementById('pantalla-derrota'),
   };
 
-  const victoriaDiscos = document.getElementById('victoria-discos');
-  const victoriaPuntos = document.getElementById('victoria-puntos');
-  const victoriaVidas = document.getElementById('victoria-vidas');
-  const incompletoDiscos = document.getElementById('incompleto-discos');
-  const incompletoPuntos = document.getElementById('incompleto-puntos');
-  const incompletoMensaje = document.getElementById('incompleto-mensaje');
+  const inicioSobretitulo = document.getElementById('inicio-sobretitulo');
+  const tituloInicio = document.getElementById('titulo-inicio');
+  const inicioBocadillo = document.getElementById('inicio-bocadillo');
+
+  const victoriaFaseSobretitulo = document.getElementById('victoria-fase-sobretitulo');
+  const victoriaFaseDiscos = document.getElementById('victoria-fase-discos');
+  const victoriaFasePuntos = document.getElementById('victoria-fase-puntos');
+  const victoriaFaseVidas = document.getElementById('victoria-fase-vidas');
+  const victoriaFaseBocadillo = document.getElementById('victoria-fase-bocadillo');
+
+  const coleccionFinalLista = document.getElementById('coleccion-final-lista');
   const derrotaDiscos = document.getElementById('derrota-discos');
   const derrotaPuntos = document.getElementById('derrota-puntos');
 
@@ -48,11 +59,35 @@ export function crearHud(callbacks) {
     corazones.push(svg);
   }
 
+  let timerGuia = null;
+
   btnJugar.addEventListener('click', callbacks.onIniciar);
-  btnReintentarVictoria.addEventListener('click', callbacks.onReintentar);
-  btnReintentarIncompleto.addEventListener('click', callbacks.onReintentar);
-  btnReintentarDerrota.addEventListener('click', callbacks.onReintentar);
+  btnSiguienteFase.addEventListener('click', callbacks.onSiguienteFase);
+  btnReiniciarTodo.addEventListener('click', callbacks.onReiniciarAventura);
+  btnReintentarDerrota.addEventListener('click', callbacks.onReintentarFase);
   btnSonido.addEventListener('click', callbacks.onAlternarSonido);
+
+  function mostrarGuiaEnJuego(texto) {
+    if (!guiaEnJuego || !guiaTextoEnJuego) return;
+    if (timerGuia) {
+      window.clearTimeout(timerGuia);
+    }
+    guiaTextoEnJuego.textContent = texto;
+    guiaEnJuego.hidden = false;
+    timerGuia = window.setTimeout(() => {
+      guiaEnJuego.hidden = true;
+    }, 5200);
+  }
+
+  function ocultarGuiaEnJuego() {
+    if (timerGuia) {
+      window.clearTimeout(timerGuia);
+      timerGuia = null;
+    }
+    if (guiaEnJuego) {
+      guiaEnJuego.hidden = true;
+    }
+  }
 
   function mostrarAviso(texto, color, xPx, yPx) {
     if (!capaAvisos) return;
@@ -74,13 +109,24 @@ export function crearHud(callbacks) {
     }
   }
 
+  function aplicarTemaUI(tema) {
+    aplicacion.classList.remove('tema-alicia', 'tema-verano', 'tema-pirata');
+    aplicacion.classList.add(`tema-${tema}`);
+  }
+
   function actualizar(estado) {
+    const nivel = obtenerNivelConfig(estado.indiceNivel);
+    aplicarTemaUI(nivel.tema);
+
+    hudNivelTitulo.textContent = `Fase ${nivel.numero}/3: ${nivel.titulo} — ${nivel.artista}`;
+    barraCancionTexto.textContent = `Banda sonora: ${nivel.cancion} (${nivel.artista}) · Controles: ↑ / ↓ o deslizar`;
+
     for (let i = 0; i < corazones.length; i++) {
       corazones[i].classList.toggle('perdida', i >= estado.vidas);
     }
 
     vidasTexto.textContent = `${estado.vidas}/${CONFIG.jugador.vidasMaximas}`;
-    discosTexto.textContent = `${estado.discos}/${CONFIG.nivel.totalDiscos}`;
+    discosTexto.textContent = `${estado.discos}/${nivel.totalDiscos}`;
     puntosTexto.textContent = String(estado.puntos);
 
     const restoVida = estado.puntos % CONFIG.reglas.puntosParaRecuperarVida;
@@ -89,11 +135,7 @@ export function crearHud(callbacks) {
         ? '(vida al máx.)'
         : `(${restoVida}/${CONFIG.reglas.puntosParaRecuperarVida} vida)`;
 
-    const pct = Math.min(
-      100,
-      Math.max(0, Math.round((estado.distanciaRecorrida / CONFIG.nivel.distanciaMeta) * 100))
-    );
-    progresoTexto.textContent = `Meta: ${pct}%`;
+    progresoTexto.textContent = `Objetivo: ${estado.discos}/${nivel.totalDiscos} discos`;
 
     btnSonido.textContent = estado.sonidoActivo ? 'Sonido: Sí' : 'Sonido: No';
     btnSonido.setAttribute('aria-pressed', String(!estado.sonidoActivo));
@@ -102,20 +144,43 @@ export function crearHud(callbacks) {
       elemento.hidden = estado.fase !== fase;
     }
 
-    if (estado.fase === FASES.VICTORIA) {
-      victoriaDiscos.textContent = `${estado.discos}/${CONFIG.nivel.totalDiscos}`;
-      victoriaPuntos.textContent = String(estado.puntos);
-      victoriaVidas.textContent = `${estado.vidas}/${CONFIG.jugador.vidasMaximas}`;
-    } else if (estado.fase === FASES.INCOMPLETO) {
-      const faltan = CONFIG.nivel.totalDiscos - estado.discos;
-      incompletoDiscos.textContent = `${estado.discos}/${CONFIG.nivel.totalDiscos}`;
-      incompletoPuntos.textContent = String(estado.puntos);
-      incompletoMensaje.textContent = `Has llegado a la meta con ${estado.discos} de ${CONFIG.nivel.totalDiscos} discos. Te ${faltan === 1 ? 'falta 1 disco' : `faltan ${faltan} discos`} de Sanspok para completar Odisea Funkypunk.`;
+    if (estado.fase === FASES.INICIO) {
+      inicioSobretitulo.textContent = `Fase ${nivel.numero} de 3 · ${nivel.procedencia} · ${nivel.artista}`;
+      tituloInicio.textContent = nivel.titulo;
+      inicioBocadillo.textContent = nivel.presentacion;
+      btnJugar.textContent = `Empezar Fase ${nivel.numero}`;
+    } else if (estado.fase === FASES.VICTORIA_FASE) {
+      const siguiente = obtenerNivelConfig(estado.indiceNivel + 1);
+      victoriaFaseSobretitulo.textContent = `Fase ${nivel.numero} completada · ${nivel.artista}`;
+      victoriaFaseDiscos.textContent = `${estado.discos}/${nivel.totalDiscos}`;
+      victoriaFasePuntos.textContent = String(estado.puntos);
+      victoriaFaseVidas.textContent = `${estado.vidas}/${CONFIG.jugador.vidasMaximas}`;
+      victoriaFaseBocadillo.textContent = siguiente.presentacion;
+      btnSiguienteFase.textContent = `Continuar a Fase ${siguiente.numero}: ${siguiente.titulo}`;
+    } else if (estado.fase === FASES.VICTORIA_FINAL) {
+      coleccionFinalLista.replaceChildren();
+      for (const item of estado.coleccionCompletada) {
+        const fila = document.createElement('div');
+        fila.className = 'coleccion-fila';
+        const info = document.createElement('span');
+        info.textContent = `Fase ${item.numero} · ${item.artista} — «${item.titulo}» (${item.cancion})`;
+        const meta = document.createElement('span');
+        meta.className = 'coleccion-meta';
+        meta.textContent = `${item.discos}/${item.totalDiscos} discos`;
+        fila.append(info, meta);
+        coleccionFinalLista.appendChild(fila);
+      }
     } else if (estado.fase === FASES.DERROTA) {
-      derrotaDiscos.textContent = `${estado.discos}/${CONFIG.nivel.totalDiscos}`;
+      derrotaDiscos.textContent = `${estado.discos}/${nivel.totalDiscos}`;
       derrotaPuntos.textContent = String(estado.puntos);
     }
   }
 
-  return { actualizar, mostrarAviso, limpiarAvisos };
+  return {
+    actualizar,
+    mostrarAviso,
+    limpiarAvisos,
+    mostrarGuiaEnJuego,
+    ocultarGuiaEnJuego,
+  };
 }

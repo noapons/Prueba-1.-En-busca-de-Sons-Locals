@@ -3,15 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>En busca de Sons Locals — Odisea Funkypunk</title>
+    <title>En busca de Sons Locals — Aventura Musical 3D</title>
     <meta
       name="description"
-      content="Videojuego arcade 3D de recorrido lateral sobre música emergente de Castellón. Ayuda a Josep Il·lusió a recoger los 8 discos de Sanspok."
+      content="Videojuego arcade 3D sobre música emergente de Castellón. Acompaña a Josep Il·lusió y al equipo de Sons Locals en 3 niveles: Sanspok, Andy Bby y Linòpia."
     />
-    <meta property="og:title" content="En busca de Sons Locals — Odisea Funkypunk" />
+    <meta property="og:title" content="En busca de Sons Locals — Aventura Musical 3D" />
     <meta
       property="og:description"
-      content="Videojuego arcade 3D de recorrido lateral sobre música emergente de Castellón. Nivel 1: Odisea Funkypunk de Sanspok."
+      content="Descubre la música emergente de Castellón con Josep Il·lusió a través de Odisea Funkypunk, Historias de verano y La garra del diablo."
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -33,12 +33,12 @@
     </script>
   </head>
   <body>
-    <div class="aplicacion">
+    <div class="aplicacion tema-alicia" id="aplicacion">
       <header class="barra-superior" aria-label="Información de partida">
         <div class="marca">
           <span class="marca-titulo">En busca de Sons Locals</span>
           <span class="marca-separador" aria-hidden="true">·</span>
-          <span class="marca-nivel">Nivel 1: Odisea Funkypunk — Sanspok</span>
+          <span class="marca-nivel" id="hud-nivel-titulo">Fase 1/3: Odisea Funkypunk — Sanspok</span>
         </div>
 
         <div class="marcadores" aria-live="polite">
@@ -50,7 +50,7 @@
 
           <span class="marcador-divisor" aria-hidden="true"></span>
 
-          <div class="marcador" id="hud-discos" aria-label="Discos de Sanspok">
+          <div class="marcador" id="hud-discos" aria-label="Discos recogidos">
             <span class="marcador-etiqueta">Discos</span>
             <img
               src="assets/disco-sanspok.svg"
@@ -88,95 +88,158 @@
         <div class="marco-canvas">
           <canvas
             id="juego-canvas"
-            aria-label="Pentagrama musical 3D de Odisea Funkypunk"
+            aria-label="Pentagrama musical 3D de En busca de Sons Locals"
           ></canvas>
 
           <div class="capa-avisos" id="capa-avisos" aria-hidden="true"></div>
 
-          <!-- Pantalla de inicio -->
+          <!-- Bocadillo no intrusivo de Equipo Sons Locals durante el arranque de cada fase -->
+          <aside class="guia-en-juego" id="guia-en-juego" hidden aria-live="polite">
+            <img
+              src="assets/equipo-sons-locals.svg"
+              alt="Equipo Sons Locals"
+              class="guia-avatar-mini"
+              width="72"
+              height="44"
+            />
+            <div class="guia-bocadillo-mini">
+              <strong class="guia-autor">Equipo Sons Locals:</strong>
+              <span id="guia-texto-en-juego"></span>
+            </div>
+          </aside>
+
+          <!-- Pantalla de inicio + Tutorial visual + Presentación PNJ -->
           <section
-            class="pantalla-superpuesta activa"
+            class="pantalla-superpuesta"
             id="pantalla-inicio"
             role="dialog"
             aria-modal="true"
             aria-labelledby="titulo-inicio"
           >
-            <div class="tarjeta-modal">
-              <p class="sobretitulo">Castellón · Nivel 1 · Sanspok</p>
+            <div class="tarjeta-modal tarjeta-amplia">
+              <p class="sobretitulo" id="inicio-sobretitulo">Fase 1 de 3 · Vila-real · Sanspok</p>
               <h1 class="titulo-principal" id="titulo-inicio">Odisea Funkypunk</h1>
-              <p class="descripcion-modal">
-                Acompaña a <strong>Josep Il·lusió</strong> por el pentagrama 3D encantado.
-                Recoge los <strong>8 discos enteros</strong> de Sanspok y llega a la meta.
-              </p>
 
-              <div class="reglas-resumen">
-                <div class="regla-item">
-                  <strong>Controles:</strong> Flechas ↑ y ↓ (o desliza arriba/abajo en pantalla táctil).
+              <div class="pnj-bloque">
+                <img
+                  src="assets/equipo-sons-locals.svg"
+                  alt="Ilustración de las tres integrantes del pódcast Sons Locals"
+                  class="pnj-ilustracion"
+                  width="144"
+                  height="88"
+                />
+                <div class="pnj-bocadillo">
+                  <p class="pnj-etiqueta">Equipo Sons Locals</p>
+                  <p class="pnj-texto" id="inicio-bocadillo">
+                    ¡Hola! Somos el equipo de Sons Locals. Empezamos en Vila-real con Sanspok y su álbum «Odisea Funkypunk». Recoge sus 8 discos en este mundo fantástico.
+                  </p>
                 </div>
-                <div class="regla-item">
-                  <strong>Notas:</strong> +1 punto. Cada 10 puntos recuperas 1 vida (máximo 3).
+              </div>
+
+              <div class="tutorial-visual" aria-label="Tutorial visual de controles y reglas">
+                <div class="tutorial-paso">
+                  <span class="tutorial-teclas" aria-hidden="true">↑ / ↓</span>
+                  <div>
+                    <strong>Controles</strong>
+                    <p>Cambia entre las 5 líneas con las flechas o deslizando arriba y abajo.</p>
+                  </div>
                 </div>
-                <div class="regla-item">
-                  <strong>Peligros:</strong> Cable roto (−1 vida) · Vinilo roto (−1 disco recogido).
+                <div class="tutorial-paso">
+                  <span class="tutorial-icono" aria-hidden="true">♪</span>
+                  <div>
+                    <strong>Notas y Vidas</strong>
+                    <p>Cada nota da +1 punto. Al acumular 10 puntos recuperas 1 vida (máx. 3).</p>
+                  </div>
+                </div>
+                <div class="tutorial-paso">
+                  <span class="tutorial-icono tutorial-peligro" aria-hidden="true">!</span>
+                  <div>
+                    <strong>Obstáculos</strong>
+                    <p>Cable roto: −1 vida · Vinilo roto: −1 disco ya recogido.</p>
+                  </div>
                 </div>
               </div>
 
               <button type="button" class="boton-primario" id="btn-jugar">
-                Empezar nivel
+                Empezar Fase 1
               </button>
             </div>
           </section>
 
-          <!-- Pantalla de victoria -->
+          <!-- Pantalla de victoria de fase y transición al siguiente artista -->
           <section
             class="pantalla-superpuesta"
-            id="pantalla-victoria"
+            id="pantalla-victoria-fase"
             role="dialog"
             aria-modal="true"
-            aria-labelledby="titulo-victoria"
+            aria-labelledby="titulo-victoria-fase"
             hidden
           >
-            <div class="tarjeta-modal">
-              <p class="sobretitulo">Nivel completado · Sanspok</p>
-              <h2 class="titulo-principal" id="titulo-victoria">¡Odisea Funkypunk superada!</h2>
-              <p class="descripcion-modal">
-                Josep Il·lusió ha cruzado la meta con los 8 discos de Sanspok intactos.
-              </p>
+            <div class="tarjeta-modal tarjeta-amplia">
+              <p class="sobretitulo" id="victoria-fase-sobretitulo">Fase 1 completada · Sanspok</p>
+              <h2 class="titulo-principal" id="titulo-victoria-fase">¡Álbum conseguido!</h2>
+
               <div class="resumen-final">
-                <span>Discos: <strong id="victoria-discos">8/8</strong></span>
+                <span>Discos: <strong id="victoria-fase-discos">8/8</strong></span>
                 <span aria-hidden="true">·</span>
-                <span>Notas: <strong id="victoria-puntos">0</strong></span>
+                <span>Notas: <strong id="victoria-fase-puntos">0</strong></span>
                 <span aria-hidden="true">·</span>
-                <span>Vidas: <strong id="victoria-vidas">3/3</strong></span>
+                <span>Vidas: <strong id="victoria-fase-vidas">3/3</strong></span>
               </div>
-              <button type="button" class="boton-primario" id="btn-reintentar-victoria">
-                Jugar de nuevo
+
+              <div class="pnj-bloque">
+                <img
+                  src="assets/equipo-sons-locals.svg"
+                  alt="Equipo Sons Locals presentando al siguiente artista"
+                  class="pnj-ilustracion"
+                  width="144"
+                  height="88"
+                />
+                <div class="pnj-bocadillo">
+                  <p class="pnj-etiqueta">Siguiente parada · Equipo Sons Locals</p>
+                  <p class="pnj-texto" id="victoria-fase-bocadillo"></p>
+                </div>
+              </div>
+
+              <button type="button" class="boton-primario" id="btn-siguiente-fase">
+                Continuar al siguiente nivel
               </button>
             </div>
           </section>
 
-          <!-- Pantalla de meta sin los 8 discos -->
+          <!-- Pantalla final con toda la colección musical conseguida -->
           <section
             class="pantalla-superpuesta"
-            id="pantalla-incompleto"
+            id="pantalla-victoria-final"
             role="dialog"
             aria-modal="true"
-            aria-labelledby="titulo-incompleto"
+            aria-labelledby="titulo-victoria-final"
             hidden
           >
-            <div class="tarjeta-modal">
-              <p class="sobretitulo">Meta alcanzada</p>
-              <h2 class="titulo-principal" id="titulo-incompleto">Nivel no completado</h2>
-              <p class="descripcion-modal" id="incompleto-mensaje">
-                Has llegado a la meta, pero necesitas los 8 discos de Sanspok para completar Odisea Funkypunk.
-              </p>
-              <div class="resumen-final">
-                <span>Discos: <strong id="incompleto-discos">0/8</strong></span>
-                <span aria-hidden="true">·</span>
-                <span>Notas: <strong id="incompleto-puntos">0</strong></span>
+            <div class="tarjeta-modal tarjeta-amplia">
+              <p class="sobretitulo">Aventura completada · Castellón</p>
+              <h2 class="titulo-principal" id="titulo-victoria-final">¡Colección Sons Locals completa!</h2>
+
+              <div class="pnj-bloque">
+                <img
+                  src="assets/equipo-sons-locals.svg"
+                  alt="Equipo Sons Locals celebrando la colección completa"
+                  class="pnj-ilustracion"
+                  width="144"
+                  height="88"
+                />
+                <div class="pnj-bocadillo">
+                  <p class="pnj-etiqueta">Equipo Sons Locals</p>
+                  <p class="pnj-texto">
+                    ¡Enhorabuena! Josep Il·lusió ha reunido las 19 canciones de Sanspok, Andy Bby y Linòpia para dar voz a la escena musical de Castellón.
+                  </p>
+                </div>
               </div>
-              <button type="button" class="boton-primario" id="btn-reintentar-incompleto">
-                Reintentar
+
+              <div class="coleccion-lista" id="coleccion-final-lista"></div>
+
+              <button type="button" class="boton-primario" id="btn-reiniciar-todo">
+                Jugar de nuevo desde la Fase 1
               </button>
             </div>
           </section>
@@ -202,7 +265,7 @@
                 <span>Notas: <strong id="derrota-puntos">0</strong></span>
               </div>
               <button type="button" class="boton-primario" id="btn-reintentar-derrota">
-                Reintentar
+                Reintentar fase
               </button>
             </div>
           </section>
@@ -210,10 +273,10 @@
       </main>
 
       <footer class="barra-inferior">
-        <span class="ayuda-controles">
-          Teclado: ↑ / ↓ para cambiar de línea · Táctil: deslizar arriba o abajo
+        <span class="ayuda-controles" id="barra-cancion-texto">
+          Banda sonora: Flowers In My Cheeks (Sanspok) · Controles: ↑ / ↓ o deslizar
         </span>
-        <span class="progreso-meta" id="progreso-texto">Meta: 0%</span>
+        <span class="progreso-meta" id="progreso-texto">Objetivo: 0/8 discos</span>
       </footer>
     </div>
 

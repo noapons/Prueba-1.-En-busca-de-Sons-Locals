@@ -1,6 +1,13 @@
 import * as THREE from 'three';
-import { CONFIG } from './config.js';
-import { FASES, crearEstadoInicial, reiniciarEstado } from './estado.js';
+import { CONFIG, obtenerNivelConfig } from './config.js';
+import {
+  FASES,
+  crearEstadoInicial,
+  prepararNivel,
+  reiniciarAventura,
+  registrarNivelCompletado,
+  esUltimoNivel,
+} from './estado.js';
 import { crearEscena3D } from './escena.js';
 import {
   crearJugador3D,
@@ -41,9 +48,11 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const camera = new THREE.PerspectiveCamera(CONFIG.camara.fov, 16 / 9, 0.5, 120);
 
 const estado = crearEstadoInicial();
-const escena3D = crearEscena3D(renderer, isSoftwareGl);
+let nivelActual = obtenerNivelConfig(estado.indiceNivel);
+
+const escena3D = crearEscena3D(renderer, isSoftwareGl, nivelActual);
 const jugador = crearJugador3D(escena3D.scene);
-let entidadesCtrl = crearEntidadesNivel3D(escena3D.scene);
+let entidadesCtrl = crearEntidadesNivel3D(escena3D.scene, nivelActual);
 
 const _proyeccion = new THREE.Vector3();
 let anchoVista = 1;
@@ -61,7 +70,6 @@ function ajustarTamanoRenderer() {
   const aspect = rect.width / rect.height;
   camera.aspect = aspect;
 
-  // En pantallas estrechas alejar suavemente la cámara para ver bien las 5 líneas y obstáculos por delante
   const factorEstrecho = aspect < 1.35 ? 1.35 / Math.max(0.6, aspect) : 1;
   camZActual = CONFIG.camara.distanciaZ * factorEstrecho;
   camDesfaseXActual = CONFIG.camara.desfaseX * Math.min(1.15, factorEstrecho);
@@ -78,36 +86,64 @@ function obtenerPosicionPantallaJugador() {
   };
 }
 
-function iniciarPartida() {
+function cargarYArrancarNivel(indiceNivel) {
   audio.asegurarContexto();
-  reiniciarEstado(estado);
+  prepararNivel(estado, indiceNivel);
+  nivelActual = obtenerNivelConfig(indiceNivel);
+  escena3D.cargarNivel(nivelActual);
   reiniciarJugador(jugador);
   entidadesCtrl.destruir();
-  entidadesCtrl = crearEntidadesNivel3D(escena3D.scene);
+  entidadesCtrl = crearEntidadesNivel3D(escena3D.scene, nivelActual);
   hud.limpiarAvisos();
   estado.fase = FASES.JUGANDO;
+  hud.actualizar(estado);
+  hud.mostrarGuiaEnJuego(nivelActual.consejoEnJuego);
+  audio.iniciarMusicaNivel(nivelActual.tema);
+}
+
+function iniciarFaseActual() {
+  cargarYArrancarNivel(estado.indiceNivel);
+}
+
+function avanzarASiguienteFase() {
+  cargarYArrancarNivel(estado.indiceNivel + 1);
+}
+
+function reiniciarDesdeCero() {
+  reiniciarAventura(estado);
+  nivelActual = obtenerNivelConfig(0);
+  escena3D.cargarNivel(nivelActual);
+  reiniciarJugador(jugador);
+  entidadesCtrl.destruir();
+  entidadesCtrl = crearEntidadesNivel3D(escena3D.scene, nivelActual);
+  hud.limpiarAvisos();
+  hud.ocultarGuiaEnJuego();
+  audio.detenerMusica();
   hud.actualizar(estado);
 }
 
 function alternarSonido() {
   estado.sonidoActivo = !estado.sonidoActivo;
   audio.establecerActivo(estado.sonidoActivo);
-  if (estado.sonidoActivo) {
+  if (estado.sonidoActivo && estado.fase === FASES.JUGANDO) {
     audio.asegurarContexto();
+    audio.iniciarMusicaNivel(nivelActual.tema);
   }
   hud.actualizar(estado);
 }
 
 const hud = crearHud({
-  onIniciar: iniciarPartida,
-  onReintentar: iniciarPartida,
+  onIniciar: iniciarFaseActual,
+  onSiguienteFase: avanzarASiguienteFase,
+  onReiniciarAventura: reiniciarDesdeCero,
+  onReintentarFase: iniciarFaseActual,
   onAlternarSonido: alternarSonido,
 });
 
 registrarControles(marcoCanvas, (deltaLinea) => {
   if (estado.fase !== FASES.JUGANDO) return;
   if (moverJugadorLinea(jugador, deltaLinea)) {
-    audio.cambioLinea();
+    audio.cambioLinea(deltaLinea);
   }
 });
 
@@ -154,30 +190,53 @@ function buclePrincipal() {
 
   if (estado.fase === FASES.JUGANDO) {
     estado.tiempoTranscurrido += dt;
-    estado.velocidadActual = Math.min(
-      CONFIG.velocidad.maxima,
-      estado.velocidadActual + CONFIG.velocidad.incrementoPorSegundo * dt
+
+    // La velocidad aumenta de forma gradual y constante con el avance y los discos conseguidos
+    const velocidadObjetivo = Math.min(
+      nivelActual.velocidadMaxima,
+      nivelActual.velocidadInicial +
+        estado.distanciaRecorrida * nivelActual.incrementoPorDistancia +
+        estado.discos * nivelActual.incrementoPorDisco
+    );
+    estado.velocidadActual = THREE.MathUtils.damp(
+      estado.velocidadActual,
+      velocidadObjetivo,
+      4.0,
+      dt
     );
     estado.distanciaRecorrida += estado.velocidadActual * dt;
 
-    actualizarJugador3D(jugador, dt, estado.distanciaRecorrida, estado.velocidadActual);
-    comprobarColisiones(entidadesCtrl.entidades, jugador, estado, (texto, color) => {
-      const pos = obtenerPosicionPantallaJugador();
-      hud.mostrarAviso(texto, color, pos.x, pos.y);
-    });
+    actualizarJugador3D(
+      jugador,
+      dt,
+      estado.distanciaRecorrida,
+      estado.velocidadActual,
+      nivelActual.velocidadInicial
+    );
+    comprobarColisiones(
+      entidadesCtrl.entidades,
+      jugador,
+      estado,
+      nivelActual,
+      (texto, color) => {
+        const pos = obtenerPosicionPantallaJugador();
+        hud.mostrarAviso(texto, color, pos.x, pos.y);
+      }
+    );
 
     if (estado.vidas <= 0) {
       estado.fase = FASES.DERROTA;
+      hud.ocultarGuiaEnJuego();
+      audio.detenerMusica();
       audio.derrota();
-    } else if (estado.distanciaRecorrida >= CONFIG.nivel.distanciaMeta) {
-      estado.distanciaRecorrida = CONFIG.nivel.distanciaMeta;
-      if (estado.discos >= CONFIG.nivel.totalDiscos) {
-        estado.fase = FASES.VICTORIA;
-        audio.victoria();
-      } else {
-        estado.fase = FASES.INCOMPLETO;
-        audio.derrota();
-      }
+    } else if (estado.discos >= nivelActual.totalDiscos) {
+      hud.ocultarGuiaEnJuego();
+      audio.detenerMusica();
+      registrarNivelCompletado(estado);
+      estado.fase = esUltimoNivel(estado.indiceNivel)
+        ? FASES.VICTORIA_FINAL
+        : FASES.VICTORIA_FASE;
+      audio.victoria();
     }
 
     hud.actualizar(estado);
@@ -185,7 +244,7 @@ function buclePrincipal() {
     estado.tiempoTranscurrido += dt * 0.5;
   }
 
-  entidadesCtrl.actualizar(estado.tiempoTranscurrido);
+  entidadesCtrl.actualizar(estado.tiempoTranscurrido, estado.distanciaRecorrida);
   escena3D.actualizar(estado.distanciaRecorrida, estado.tiempoTranscurrido, jugador.lineaObjetivo);
 
   const centroX = estado.distanciaRecorrida + camDesfaseXActual;
@@ -206,6 +265,7 @@ function buclePrincipal() {
 window.addEventListener('beforeunload', () => {
   cancelAnimationFrame(frameId);
   clearTimeout(frameId);
+  audio.detenerMusica();
   entidadesCtrl.destruir();
   escena3D.destruir();
   renderer.dispose();

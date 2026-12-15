@@ -200,7 +200,13 @@ export function moverJugadorLinea(jugador, deltaLinea) {
   return cambio;
 }
 
-export function actualizarJugador3D(jugador, dt, distanciaRecorrida, velocidadActual) {
+export function actualizarJugador3D(
+  jugador,
+  dt,
+  distanciaRecorrida,
+  velocidadActual,
+  velocidadBase = 5.5
+) {
   const yDestino = obtenerYLinea(jugador.lineaObjetivo);
   jugador.yActual = THREE.MathUtils.damp(
     jugador.yActual,
@@ -210,7 +216,8 @@ export function actualizarJugador3D(jugador, dt, distanciaRecorrida, velocidadAc
   );
   jugador.xMundo = distanciaRecorrida;
 
-  const ritmo = 6 + (velocidadActual / CONFIG.velocidad.inicial) * 3.5;
+  const baseSegura = velocidadBase > 0 ? velocidadBase : 5.5;
+  const ritmo = 6 + (velocidadActual / baseSegura) * 3.5;
   jugador.faseAnimacion += dt * ritmo;
 
   const paso = Math.sin(jugador.faseAnimacion);

@@ -9,26 +9,117 @@ export const TIPOS_ENTIDAD = Object.freeze({
   VINILO_ROTO: 'viniloRoto',
 });
 
-export function crearEntidadesNivel3D(scene) {
+export function crearEntidadesNivel3D(scene, nivelConfig) {
   const grupoEntidades = new THREE.Group();
   scene.add(grupoEntidades);
 
-  const materiales = crearMaterialesCompartidos();
-  const entidades = generarDisposicionEntidades();
+  const materiales = crearMaterialesCompartidos(nivelConfig);
+  const geometrias = crearGeometriasCompartidas();
+  const entidades = [];
 
-  for (const entidad of entidades) {
-    const mesh = crearMeshEntidad(entidad, materiales);
+  let siguienteX = CONFIG.entidades.margenInicio;
+  let siguienteDiscoX = CONFIG.entidades.margenInicio + 10;
+  let discosGenerados = 0;
+  let pasoIndice = 0;
+
+  function agregarEntidad(tipo, xMundo, linea, extra = {}) {
+    const entidad = {
+      id: `${tipo}-${nivelConfig.numero}-${pasoIndice}-${linea}`,
+      tipo,
+      xMundo: Number(xMundo.toFixed(2)),
+      linea,
+      y: obtenerYLinea(linea),
+      procesada: false,
+      mesh: null,
+      ...extra,
+    };
+    const mesh = crearMeshEntidad(entidad, geometrias, materiales);
     mesh.position.set(entidad.xMundo, entidad.y, 0);
     entidad.mesh = mesh;
     grupoEntidades.add(mesh);
+    entidades.push(entidad);
   }
 
-  function actualizar(tiempo) {
-    for (const e of entidades) {
+  function generarTramoHasta(xLimite) {
+    while (siguienteX <= xLimite) {
+      const lineasOcupadas = new Set();
+
+      if (siguienteX >= siguienteDiscoX) {
+        discosGenerados++;
+        const lineaDisco =
+          (discosGenerados * 2 + nivelConfig.numero + Math.floor(Math.random() * 2)) %
+          CONFIG.escenario.lineasPentagrama;
+        agregarEntidad(TIPOS_ENTIDAD.DISCO, siguienteX, lineaDisco, {
+          numero: discosGenerados,
+        });
+        lineasOcupadas.add(lineaDisco);
+
+        // Nota opcional de acompañamiento en otra línea alejada
+        if (Math.random() < 0.75) {
+          const lineaNota = (lineaDisco + 2) % CONFIG.escenario.lineasPentagrama;
+          agregarEntidad(TIPOS_ENTIDAD.NOTA, siguienteX + 1.4, lineaNota);
+        }
+
+        siguienteDiscoX = siguienteX + nivelConfig.separacionDiscos;
+      } else {
+        // Colocar hasta 1-2 obstáculos dejando siempre líneas seguras
+        let peligrosEnPaso = 0;
+        if (Math.random() < nivelConfig.probabilidadCable) {
+          const lineaCable = Math.floor(Math.random() * CONFIG.escenario.lineasPentagrama);
+          agregarEntidad(TIPOS_ENTIDAD.CABLE_ROTO, siguienteX, lineaCable);
+          lineasOcupadas.add(lineaCable);
+          peligrosEnPaso++;
+        }
+
+        if (
+          peligrosEnPaso < 2 &&
+          Math.random() < nivelConfig.probabilidadVinilo &&
+          Math.abs(siguienteX - siguienteDiscoX) > 3.5
+        ) {
+          const cand = Math.floor(Math.random() * CONFIG.escenario.lineasPentagrama);
+          if (!lineasOcupadas.has(cand)) {
+            agregarEntidad(TIPOS_ENTIDAD.VINILO_ROTO, siguienteX + 0.5, cand);
+            lineasOcupadas.add(cand);
+          }
+        }
+
+        // Notas musicales en líneas libres para puntuar y recuperar vidas
+        if (Math.random() < nivelConfig.probabilidadNota) {
+          const lineaNota =
+            (pasoIndice + Math.floor(Math.random() * 3)) %
+            CONFIG.escenario.lineasPentagrama;
+          if (!lineasOcupadas.has(lineaNota)) {
+            agregarEntidad(TIPOS_ENTIDAD.NOTA, siguienteX + 0.8, lineaNota);
+          }
+        }
+      }
+
+      pasoIndice++;
+      siguienteX += CONFIG.entidades.pasoGeneracion;
+    }
+  }
+
+  // Generar tramo inicial visible
+  generarTramoHasta(CONFIG.entidades.horizonteGeneracion);
+
+  function actualizar(tiempo, distanciaRecorrida) {
+    generarTramoHasta(distanciaRecorrida + CONFIG.entidades.horizonteGeneracion);
+
+    const limiteAtras = distanciaRecorrida - CONFIG.entidades.margenLimpiezaAtras;
+    for (let i = entidades.length - 1; i >= 0; i--) {
+      const e = entidades[i];
+      if (e.xMundo < limiteAtras) {
+        if (e.mesh) {
+          grupoEntidades.remove(e.mesh);
+        }
+        entidades.splice(i, 1);
+        continue;
+      }
+
       if (e.procesada || !e.mesh) continue;
       if (e.tipo === TIPOS_ENTIDAD.DISCO) {
-        e.mesh.rotation.y = tiempo * 2.2 + e.numero;
-        e.mesh.position.y = e.y + Math.sin(tiempo * 3.5 + e.numero) * 0.1;
+        e.mesh.rotation.y = tiempo * 2.2 + (e.numero || 1);
+        e.mesh.position.y = e.y + Math.sin(tiempo * 3.5 + (e.numero || 1)) * 0.1;
       } else if (e.tipo === TIPOS_ENTIDAD.NOTA) {
         e.mesh.rotation.y = Math.sin(tiempo * 2.4 + e.xMundo) * 0.35;
         e.mesh.position.y = e.y + Math.sin(tiempo * 3.2 + e.xMundo) * 0.08;
@@ -47,148 +138,15 @@ export function crearEntidadesNivel3D(scene) {
 
   function destruir() {
     scene.remove(grupoEntidades);
-    grupoEntidades.traverse((obj) => {
-      if (obj.geometry) obj.geometry.dispose();
-    });
+    entidades.length = 0;
+    Object.values(geometrias).forEach((geo) => geo.dispose());
     Object.values(materiales).forEach((m) => m.dispose());
   }
 
   return { entidades, actualizar, destruir };
 }
 
-export function generarDisposicionEntidades() {
-  const entidades = [];
-  const inicio = CONFIG.entidades.margenInicio;
-  const fin = CONFIG.nivel.distanciaMeta - CONFIG.entidades.margenAntesMeta;
-  const tramo = fin - inicio;
-
-  // 1. Exactamente 8 discos enteros de Sanspok bien repartidos
-  const totalDiscos = CONFIG.nivel.totalDiscos;
-  const lineasDiscos = [1, 3, 0, 4, 2, 0, 3, 1];
-  for (let i = 0; i < totalDiscos; i++) {
-    const fraccion = (i + 0.55) / totalDiscos;
-    const xMundo = Number((inicio + tramo * fraccion).toFixed(2));
-    const linea = lineasDiscos[i % lineasDiscos.length];
-    entidades.push({
-      id: `disco-${i + 1}`,
-      tipo: TIPOS_ENTIDAD.DISCO,
-      numero: i + 1,
-      xMundo,
-      linea,
-      y: obtenerYLinea(linea),
-      procesada: false,
-      mesh: null,
-    });
-  }
-
-  const hayConflicto = (xMundo, linea) => {
-    for (const e of entidades) {
-      if (Math.abs(e.xMundo - xMundo) < 3.2 && e.linea === linea) {
-        return true;
-      }
-      if (e.tipo === TIPOS_ENTIDAD.DISCO && Math.abs(e.xMundo - xMundo) < 3.6) {
-        return true;
-      }
-    }
-    const lineasOcupadas = new Set();
-    for (const e of entidades) {
-      if (
-        (e.tipo === TIPOS_ENTIDAD.CABLE_ROTO || e.tipo === TIPOS_ENTIDAD.VINILO_ROTO) &&
-        Math.abs(e.xMundo - xMundo) < 4.2
-      ) {
-        lineasOcupadas.add(e.linea);
-      }
-    }
-    return lineasOcupadas.size >= 3;
-  };
-
-  // 2. Cables rotos (−1 vida)
-  const totalCables = CONFIG.entidades.cantidadCablesRotos;
-  for (let i = 0; i < totalCables; i++) {
-    const xBase = inicio + 5.2 + ((tramo - 7) * i) / totalCables;
-    const lineaBase = (i * 2 + 1) % CONFIG.escenario.lineasPentagrama;
-    let lineaElegida = lineaBase;
-    for (let intento = 0; intento < 5; intento++) {
-      const cand = (lineaBase + intento) % CONFIG.escenario.lineasPentagrama;
-      if (!hayConflicto(xBase, cand)) {
-        lineaElegida = cand;
-        break;
-      }
-    }
-    if (!hayConflicto(xBase, lineaElegida)) {
-      entidades.push({
-        id: `cable-${i + 1}`,
-        tipo: TIPOS_ENTIDAD.CABLE_ROTO,
-        xMundo: Number(xBase.toFixed(2)),
-        linea: lineaElegida,
-        y: obtenerYLinea(lineaElegida),
-        procesada: false,
-        mesh: null,
-      });
-    }
-  }
-
-  // 3. Vinilos rotos (−1 disco recogido si hay alguno)
-  const totalVinilos = CONFIG.entidades.cantidadVinilosRotos;
-  for (let i = 0; i < totalVinilos; i++) {
-    const xBase = inicio + 9.5 + ((tramo - 13) * i) / totalVinilos;
-    const lineaBase = (i * 3 + 2) % CONFIG.escenario.lineasPentagrama;
-    let lineaElegida = lineaBase;
-    for (let intento = 0; intento < 5; intento++) {
-      const cand = (lineaBase + intento) % CONFIG.escenario.lineasPentagrama;
-      if (!hayConflicto(xBase, cand)) {
-        lineaElegida = cand;
-        break;
-      }
-    }
-    if (!hayConflicto(xBase, lineaElegida)) {
-      entidades.push({
-        id: `vinilo-${i + 1}`,
-        tipo: TIPOS_ENTIDAD.VINILO_ROTO,
-        xMundo: Number(xBase.toFixed(2)),
-        linea: lineaElegida,
-        y: obtenerYLinea(lineaElegida),
-        procesada: false,
-        mesh: null,
-      });
-    }
-  }
-
-  // 4. Notas musicales (+1 punto; cada 10 puntos recupera 1 vida si < 3)
-  const totalNotas = CONFIG.entidades.cantidadNotas;
-  let colocadas = 0;
-  let paso = 0;
-  while (colocadas < totalNotas && paso < totalNotas * 4) {
-    const xMundo = Number(
-      (inicio - 2.4 + ((tramo + 4.4) * (paso + 0.35)) / (totalNotas * 1.4)).toFixed(2)
-    );
-    const linea = (paso % 2 === 0 ? paso : paso + 2) % CONFIG.escenario.lineasPentagrama;
-    let libre = true;
-    for (const e of entidades) {
-      if (Math.abs(e.xMundo - xMundo) < 2.6 && e.linea === linea) {
-        libre = false;
-        break;
-      }
-    }
-    if (libre && xMundo < fin + 4) {
-      entidades.push({
-        id: `nota-${colocadas + 1}`,
-        tipo: TIPOS_ENTIDAD.NOTA,
-        xMundo,
-        linea,
-        y: obtenerYLinea(linea),
-        procesada: false,
-        mesh: null,
-      });
-      colocadas++;
-    }
-    paso++;
-  }
-
-  return entidades;
-}
-
-export function comprobarColisiones(entidades, jugador, estado, onAviso) {
+export function comprobarColisiones(entidades, jugador, estado, nivelConfig, onAviso) {
   const rxJugador = CONFIG.jugador.radioColisionX;
   const ryJugador = CONFIG.jugador.radioColisionY;
 
@@ -216,17 +174,16 @@ export function comprobarColisiones(entidades, jugador, estado, onAviso) {
     }
 
     if (dx <= radioX && dy <= radioY) {
-      // Cada choque cuenta una sola vez
       entidad.procesada = true;
       if (entidad.mesh) {
         entidad.mesh.visible = false;
       }
-      aplicarEfectoColision(entidad, jugador, estado, onAviso);
+      aplicarEfectoColision(entidad, jugador, estado, nivelConfig, onAviso);
     }
   }
 }
 
-function aplicarEfectoColision(entidad, jugador, estado, onAviso) {
+function aplicarEfectoColision(entidad, jugador, estado, nivelConfig, onAviso) {
   switch (entidad.tipo) {
     case TIPOS_ENTIDAD.NOTA: {
       estado.puntos += CONFIG.reglas.puntosPorNota;
@@ -246,16 +203,18 @@ function aplicarEfectoColision(entidad, jugador, estado, onAviso) {
     }
 
     case TIPOS_ENTIDAD.DISCO: {
-      estado.discos = Math.min(CONFIG.nivel.totalDiscos, estado.discos + 1);
+      estado.discos = Math.min(nivelConfig.totalDiscos, estado.discos + 1);
       audio.recogerDisco();
-      onAviso?.(`Disco ${estado.discos}/${CONFIG.nivel.totalDiscos}`, '#f97316');
+      onAviso?.(`Disco ${estado.discos}/${nivelConfig.totalDiscos}`, '#f97316');
       break;
     }
 
     case TIPOS_ENTIDAD.CABLE_ROTO: {
       estado.vidas = Math.max(0, estado.vidas - CONFIG.reglas.danoCableRoto);
       jugador.tiempoParpadeoHerida = CONFIG.jugador.duracionParpadeoHerida;
-      audio.golpeCable();
+      if (estado.vidas > 0) {
+        audio.golpeCable(false);
+      }
       onAviso?.('-1 Vida', '#dc2626');
       break;
     }
@@ -265,7 +224,7 @@ function aplicarEfectoColision(entidad, jugador, estado, onAviso) {
         estado.discos = Math.max(0, estado.discos - CONFIG.reglas.perdidaDiscoViniloRoto);
         onAviso?.('-1 Disco', '#dc2626');
       } else {
-        onAviso?.('Sin discos', '#334e68');
+        onAviso?.('Sin discos', '#64748b');
       }
       audio.golpeVinilo();
       break;
@@ -273,36 +232,91 @@ function aplicarEfectoColision(entidad, jugador, estado, onAviso) {
   }
 }
 
-function crearMaterialesCompartidos() {
+function crearGeometriasCompartidas() {
+  const rDisco = CONFIG.entidades.radioDisco;
+  const rVinilo = CONFIG.entidades.radioViniloRoto;
+
+  const discoCuerpo = new THREE.CylinderGeometry(rDisco, rDisco, 0.14, 14);
+  discoCuerpo.rotateX(Math.PI / 2);
+
+  const discoGalleta = new THREE.CylinderGeometry(rDisco * 0.38, rDisco * 0.38, 0.17, 10);
+  discoGalleta.rotateX(Math.PI / 2);
+
+  const viniloIzq = new THREE.CylinderGeometry(
+    rVinilo,
+    rVinilo,
+    0.12,
+    10,
+    1,
+    false,
+    0.25,
+    Math.PI - 0.3
+  );
+  viniloIzq.rotateX(Math.PI / 2);
+
+  const viniloDer = new THREE.CylinderGeometry(
+    rVinilo,
+    rVinilo,
+    0.12,
+    10,
+    1,
+    false,
+    Math.PI + 0.3,
+    Math.PI - 0.3
+  );
+  viniloDer.rotateX(Math.PI / 2);
+
+  return {
+    discoCuerpo,
+    discoGalleta,
+    discoHalo: new THREE.RingGeometry(rDisco + 0.08, rDisco + 0.2, 16),
+    notaCabeza: new THREE.SphereGeometry(0.28, 8, 6),
+    notaPlica: new THREE.CylinderGeometry(0.055, 0.055, 0.78, 6),
+    notaCorchete: new THREE.ConeGeometry(0.14, 0.38, 5),
+    cableTramo: new THREE.CylinderGeometry(0.11, 0.11, 0.56, 7),
+    cableHilo: new THREE.ConeGeometry(0.05, 0.18, 4),
+    cableChispa: new THREE.OctahedronGeometry(0.24, 0),
+    viniloIzq,
+    viniloDer,
+    viniloGrieta: new THREE.BoxGeometry(0.1, rVinilo * 1.9, 0.16),
+  };
+}
+
+function crearMaterialesCompartidos(nivelConfig) {
+  const c = nivelConfig.coloresEscena;
+  const esOscuro = nivelConfig.tema === 'pirata';
+
   return {
     viniloOscuro: new THREE.MeshStandardMaterial({
-      color: 0x0f172a,
+      color: esOscuro ? 0x334155 : 0x0f172a,
       roughness: 0.25,
       metalness: 0.45,
       flatShading: true,
     }),
-    galletaAzul: new THREE.MeshStandardMaterial({
-      color: 0x38bdf8,
+    galletaDisco: new THREE.MeshStandardMaterial({
+      color: c.discoGalleta,
       roughness: 0.3,
       metalness: 0.2,
       flatShading: true,
     }),
     haloDisco: new THREE.MeshBasicMaterial({
-      color: 0x7dd3fc,
+      color: c.discoHalo,
       transparent: true,
-      opacity: 0.45,
+      opacity: esOscuro ? 0.72 : 0.45,
       side: THREE.DoubleSide,
     }),
-    notaAzul: new THREE.MeshStandardMaterial({
-      color: CONFIG.colores.nota,
+    notaColor: new THREE.MeshStandardMaterial({
+      color: c.notaColor,
+      emissive: esOscuro ? 0x0284c7 : 0x000000,
+      emissiveIntensity: esOscuro ? 0.3 : 0,
       roughness: 0.3,
       metalness: 0.2,
       flatShading: true,
     }),
     cableOscuro: new THREE.MeshStandardMaterial({
-      color: 0x1e293b,
-      roughness: 0.65,
-      metalness: 0.2,
+      color: esOscuro ? 0x94a3b8 : 0x1e293b,
+      roughness: 0.6,
+      metalness: 0.3,
       flatShading: true,
     }),
     cobre: new THREE.MeshStandardMaterial({
@@ -314,63 +328,52 @@ function crearMaterialesCompartidos() {
     chispa: new THREE.MeshStandardMaterial({
       color: 0xfacc15,
       emissive: 0xef4444,
-      emissiveIntensity: 0.45,
+      emissiveIntensity: 0.55,
       roughness: 0.3,
       flatShading: true,
     }),
     viniloRoto: new THREE.MeshStandardMaterial({
-      color: 0x1f2937,
+      color: esOscuro ? 0x475569 : 0x1f2937,
       roughness: 0.45,
       metalness: 0.25,
       flatShading: true,
     }),
     alertaRoja: new THREE.MeshStandardMaterial({
       color: 0xdc2626,
+      emissive: 0x991b1b,
+      emissiveIntensity: 0.35,
       roughness: 0.4,
       flatShading: true,
     }),
   };
 }
 
-function crearMeshEntidad(entidad, mat) {
+function crearMeshEntidad(entidad, geo, mat) {
   const g = new THREE.Group();
 
   switch (entidad.tipo) {
     case TIPOS_ENTIDAD.DISCO: {
-      const r = CONFIG.entidades.radioDisco;
-      const disco = new THREE.Mesh(
-        new THREE.CylinderGeometry(r, r, 0.14, 14),
-        mat.viniloOscuro
-      );
-      disco.rotation.x = Math.PI / 2;
+      const disco = new THREE.Mesh(geo.discoCuerpo, mat.viniloOscuro);
       disco.castShadow = true;
       g.add(disco);
-
-      const galleta = new THREE.Mesh(
-        new THREE.CylinderGeometry(r * 0.38, r * 0.38, 0.17, 10),
-        mat.galletaAzul
-      );
-      galleta.rotation.x = Math.PI / 2;
-      g.add(galleta);
-
-      const halo = new THREE.Mesh(new THREE.RingGeometry(r + 0.08, r + 0.2, 16), mat.haloDisco);
-      g.add(halo);
+      g.add(new THREE.Mesh(geo.discoGalleta, mat.galletaDisco));
+      g.add(new THREE.Mesh(geo.discoHalo, mat.haloDisco));
       break;
     }
 
     case TIPOS_ENTIDAD.NOTA: {
-      const cabeza = new THREE.Mesh(new THREE.SphereGeometry(0.28, 8, 6), mat.notaAzul);
+      const cabeza = new THREE.Mesh(geo.notaCabeza, mat.notaColor);
       cabeza.scale.set(1.25, 0.9, 0.8);
       cabeza.position.set(-0.1, -0.18, 0);
       cabeza.rotation.z = 0.35;
       cabeza.castShadow = true;
       g.add(cabeza);
 
-      const plica = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.78, 6), mat.notaAzul);
+      const plica = new THREE.Mesh(geo.notaPlica, mat.notaColor);
       plica.position.set(0.16, 0.18, 0);
       g.add(plica);
 
-      const corchete = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.38, 5), mat.notaAzul);
+      const corchete = new THREE.Mesh(geo.notaCorchete, mat.notaColor);
       corchete.position.set(0.3, 0.42, 0);
       corchete.rotation.z = -1.1;
       g.add(corchete);
@@ -378,60 +381,45 @@ function crearMeshEntidad(entidad, mat) {
     }
 
     case TIPOS_ENTIDAD.CABLE_ROTO: {
-      const izq = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.11, 0.11, 0.56, 7),
-        mat.cableOscuro
-      );
+      const izq = new THREE.Mesh(geo.cableTramo, mat.cableOscuro);
       izq.rotation.z = Math.PI / 2 + 0.18;
       izq.position.set(-0.34, 0.05, 0);
       izq.castShadow = true;
       g.add(izq);
 
-      const der = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.11, 0.11, 0.56, 7),
-        mat.cableOscuro
-      );
+      const der = new THREE.Mesh(geo.cableTramo, mat.cableOscuro);
       der.rotation.z = Math.PI / 2 - 0.18;
       der.position.set(0.34, -0.05, 0);
       der.castShadow = true;
       g.add(der);
 
       for (const sx of [-0.12, 0.12]) {
-        const hilo = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.18, 4), mat.cobre);
+        const hilo = new THREE.Mesh(geo.cableHilo, mat.cobre);
         hilo.rotation.z = sx < 0 ? -Math.PI / 2 : Math.PI / 2;
         hilo.position.set(sx, 0, 0);
         g.add(hilo);
       }
 
-      const chispa = new THREE.Mesh(new THREE.OctahedronGeometry(0.24, 0), mat.chispa);
+      const chispa = new THREE.Mesh(geo.cableChispa, mat.chispa);
       g.add(chispa);
       g.userData.chispa = chispa;
       break;
     }
 
     case TIPOS_ENTIDAD.VINILO_ROTO: {
-      const r = CONFIG.entidades.radioViniloRoto;
-      const mitadIzq = new THREE.Mesh(
-        new THREE.CylinderGeometry(r, r, 0.12, 10, 1, false, 0.25, Math.PI - 0.3),
-        mat.viniloRoto
-      );
-      mitadIzq.rotation.x = Math.PI / 2;
+      const mitadIzq = new THREE.Mesh(geo.viniloIzq, mat.viniloRoto);
       mitadIzq.position.set(-0.1, 0.08, 0);
       mitadIzq.rotation.z = 0.2;
       mitadIzq.castShadow = true;
       g.add(mitadIzq);
 
-      const mitadDer = new THREE.Mesh(
-        new THREE.CylinderGeometry(r, r, 0.12, 10, 1, false, Math.PI + 0.3, Math.PI - 0.3),
-        mat.viniloRoto
-      );
-      mitadDer.rotation.x = Math.PI / 2;
+      const mitadDer = new THREE.Mesh(geo.viniloDer, mat.viniloRoto);
       mitadDer.position.set(0.1, -0.08, 0);
       mitadDer.rotation.z = -0.2;
       mitadDer.castShadow = true;
       g.add(mitadDer);
 
-      const grieta = new THREE.Mesh(new THREE.BoxGeometry(0.1, r * 1.9, 0.16), mat.alertaRoja);
+      const grieta = new THREE.Mesh(geo.viniloGrieta, mat.alertaRoja);
       grieta.rotation.z = -0.65;
       g.add(grieta);
       break;
