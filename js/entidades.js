@@ -21,6 +21,9 @@ export function crearEntidadesNivel3D(scene, nivelConfig) {
   let siguienteDiscoX = CONFIG.entidades.margenInicio + 10;
   let discosGenerados = 0;
   let pasoIndice = 0;
+  let lineaCorredorSeguro = CONFIG.jugador.lineaInicial;
+  const totalLineas = CONFIG.escenario.lineasPentagrama;
+  const pasoBase = nivelConfig.pasoGeneracion || CONFIG.entidades.pasoGeneracion;
 
   function agregarEntidad(tipo, xMundo, linea, extra = {}) {
     const entidad = {
@@ -40,62 +43,136 @@ export function crearEntidadesNivel3D(scene, nivelConfig) {
     entidades.push(entidad);
   }
 
+  function elegirLineaObstaculo(lineasBloqueadas, lineaProtegida) {
+    const candidatas = [];
+    for (let l = 0; l < totalLineas; l++) {
+      if (!lineasBloqueadas.has(l) && l !== lineaProtegida) {
+        candidatas.push(l);
+      }
+    }
+    if (candidatas.length === 0) return -1;
+    return candidatas[Math.floor(Math.random() * candidatas.length)];
+  }
+
   function generarTramoHasta(xLimite) {
     while (siguienteX <= xLimite) {
       const lineasOcupadas = new Set();
+
+      // Progreso dentro del nivel (0..1) según distancia avanzada y discos generados
+      const progDistancia = Math.min(
+        1,
+        Math.max(0, (siguienteX - CONFIG.entidades.margenInicio) / 135)
+      );
+      const progDiscos = Math.min(1, discosGenerados / Math.max(1, nivelConfig.totalDiscos));
+      const factorProgreso = Math.min(1, progDistancia * 0.55 + progDiscos * 0.45);
+      const bonusDensidad = factorProgreso * (nivelConfig.incrementoDensidadPorProgreso || 0);
+
+      // Mantener siempre un corredor seguro alcanzable (máx. ±1 línea respecto al paso anterior)
+      const desplazamientoCorredor = Math.floor(Math.random() * 3) - 1;
+      lineaCorredorSeguro = Math.max(
+        0,
+        Math.min(totalLineas - 1, lineaCorredorSeguro + desplazamientoCorredor)
+      );
 
       if (siguienteX >= siguienteDiscoX) {
         discosGenerados++;
         const lineaDisco =
           (discosGenerados * 2 + nivelConfig.numero + Math.floor(Math.random() * 2)) %
-          CONFIG.escenario.lineasPentagrama;
+          totalLineas;
         agregarEntidad(TIPOS_ENTIDAD.DISCO, siguienteX, lineaDisco, {
           numero: discosGenerados,
         });
         lineasOcupadas.add(lineaDisco);
 
-        // Nota opcional de acompañamiento en otra línea alejada
-        if (Math.random() < 0.75) {
-          const lineaNota = (lineaDisco + 2) % CONFIG.escenario.lineasPentagrama;
-          agregarEntidad(TIPOS_ENTIDAD.NOTA, siguienteX + 1.4, lineaNota);
+        // Obstáculo acompañante en otra línea para exigir esquiva incluso al buscar discos
+        const probObsDisco = Math.min(
+          0.92,
+          (nivelConfig.probabilidadObstaculoConDisco || 0.45) + bonusDensidad * 0.5
+        );
+        if (Math.random() < probObsDisco) {
+          const lineaObs = elegirLineaObstaculo(lineasOcupadas, lineaCorredorSeguro);
+          if (lineaObs !== -1) {
+            const tipoObs =
+              Math.random() < 0.62 ? TIPOS_ENTIDAD.CABLE_ROTO : TIPOS_ENTIDAD.VINILO_ROTO;
+            agregarEntidad(tipoObs, siguienteX + 0.45, lineaObs);
+            lineasOcupadas.add(lineaObs);
+          }
+        }
+
+        // Nota de acompañamiento en otra línea libre
+        if (Math.random() < 0.78) {
+          const lineaNota = elegirLineaObstaculo(lineasOcupadas, -1);
+          if (lineaNota !== -1) {
+            agregarEntidad(TIPOS_ENTIDAD.NOTA, siguienteX + 1.25, lineaNota);
+          }
         }
 
         siguienteDiscoX = siguienteX + nivelConfig.separacionDiscos;
       } else {
-        // Colocar hasta 1-2 obstáculos dejando siempre líneas seguras
+        const maxObstaculosActual =
+          factorProgreso > 0.55
+            ? nivelConfig.maxObstaculosFinal || nivelConfig.maxObstaculosPorPaso || 3
+            : nivelConfig.maxObstaculosPorPaso || 2;
+
         let peligrosEnPaso = 0;
-        if (Math.random() < nivelConfig.probabilidadCable) {
-          const lineaCable = Math.floor(Math.random() * CONFIG.escenario.lineasPentagrama);
-          agregarEntidad(TIPOS_ENTIDAD.CABLE_ROTO, siguienteX, lineaCable);
-          lineasOcupadas.add(lineaCable);
-          peligrosEnPaso++;
+        const probCable = Math.min(0.92, nivelConfig.probabilidadCable + bonusDensidad);
+        const probVinilo = Math.min(0.84, nivelConfig.probabilidadVinilo + bonusDensidad);
+        const probExtra = Math.min(
+          0.88,
+          (nivelConfig.probabilidadObstaculoExtra || 0.35) + bonusDensidad
+        );
+
+        if (Math.random() < probCable) {
+          const lineaCable = elegirLineaObstaculo(lineasOcupadas, lineaCorredorSeguro);
+          if (lineaCable !== -1) {
+            agregarEntidad(TIPOS_ENTIDAD.CABLE_ROTO, siguienteX, lineaCable);
+            lineasOcupadas.add(lineaCable);
+            peligrosEnPaso++;
+          }
         }
 
         if (
-          peligrosEnPaso < 2 &&
-          Math.random() < nivelConfig.probabilidadVinilo &&
-          Math.abs(siguienteX - siguienteDiscoX) > 3.5
+          peligrosEnPaso < maxObstaculosActual &&
+          Math.random() < probVinilo &&
+          Math.abs(siguienteX - siguienteDiscoX) > 2.1
         ) {
-          const cand = Math.floor(Math.random() * CONFIG.escenario.lineasPentagrama);
-          if (!lineasOcupadas.has(cand)) {
-            agregarEntidad(TIPOS_ENTIDAD.VINILO_ROTO, siguienteX + 0.5, cand);
-            lineasOcupadas.add(cand);
+          const lineaVinilo = elegirLineaObstaculo(lineasOcupadas, lineaCorredorSeguro);
+          if (lineaVinilo !== -1) {
+            agregarEntidad(TIPOS_ENTIDAD.VINILO_ROTO, siguienteX + 0.35, lineaVinilo);
+            lineasOcupadas.add(lineaVinilo);
+            peligrosEnPaso++;
+          }
+        }
+
+        // Tercer (o segundo) obstáculo adicional para aumentar la presión progresiva
+        if (
+          peligrosEnPaso < maxObstaculosActual &&
+          lineasOcupadas.size < totalLineas - 2 &&
+          Math.random() < probExtra
+        ) {
+          const lineaExtra = elegirLineaObstaculo(lineasOcupadas, lineaCorredorSeguro);
+          if (lineaExtra !== -1) {
+            const tipoExtra =
+              Math.random() < 0.65 ? TIPOS_ENTIDAD.CABLE_ROTO : TIPOS_ENTIDAD.VINILO_ROTO;
+            agregarEntidad(tipoExtra, siguienteX + 0.65, lineaExtra);
+            lineasOcupadas.add(lineaExtra);
+            peligrosEnPaso++;
           }
         }
 
         // Notas musicales en líneas libres para puntuar y recuperar vidas
         if (Math.random() < nivelConfig.probabilidadNota) {
-          const lineaNota =
-            (pasoIndice + Math.floor(Math.random() * 3)) %
-            CONFIG.escenario.lineasPentagrama;
-          if (!lineasOcupadas.has(lineaNota)) {
-            agregarEntidad(TIPOS_ENTIDAD.NOTA, siguienteX + 0.8, lineaNota);
+          const lineaNota = elegirLineaObstaculo(lineasOcupadas, -1);
+          if (lineaNota !== -1) {
+            agregarEntidad(TIPOS_ENTIDAD.NOTA, siguienteX + 0.9, lineaNota);
           }
         }
       }
 
+      // Reducir ligeramente la separación conforme sube el progreso dentro del nivel
+      const factorPaso = 1 - factorProgreso * 0.08;
       pasoIndice++;
-      siguienteX += CONFIG.entidades.pasoGeneracion;
+      siguienteX += pasoBase * factorPaso;
     }
   }
 
@@ -146,14 +223,24 @@ export function crearEntidadesNivel3D(scene, nivelConfig) {
   return { entidades, actualizar, destruir };
 }
 
-export function comprobarColisiones(entidades, jugador, estado, nivelConfig, onAviso) {
+export function comprobarColisiones(
+  entidades,
+  jugador,
+  estado,
+  nivelConfig,
+  onAviso,
+  distanciaAnterior = estado.distanciaRecorrida
+) {
   const rxJugador = CONFIG.jugador.radioColisionX;
   const ryJugador = CONFIG.jugador.radioColisionY;
+  const xMin = Math.min(distanciaAnterior, estado.distanciaRecorrida);
+  const xMax = Math.max(distanciaAnterior, estado.distanciaRecorrida);
 
   for (const entidad of entidades) {
     if (entidad.procesada) continue;
 
-    const dx = Math.abs(entidad.xMundo - estado.distanciaRecorrida);
+    const xMasCercano = Math.max(xMin, Math.min(xMax, entidad.xMundo));
+    const dx = Math.abs(entidad.xMundo - xMasCercano);
     const dy = Math.abs(entidad.y - jugador.yActual);
 
     let radioX = 0.85;

@@ -16,7 +16,7 @@ Videojuego arcade 3D de recorrido lateral para navegador sobre música emergente
 
 ## Características y mecánicas
 - **Pentagrama infinito y condición de victoria por discos**: no hay una línea de meta fija; el pentagrama y los elementos (discos, notas, cables rotos y vinilos rotos) se generan de forma continua e indefinida hasta que Josep Il·lusió alcanza la cantidad objetivo de discos del nivel (`8`, `7` o `4`).
-- **Velocidad progresiva continua**: la velocidad del pentagrama aumenta de manera gradual y constante conforme Josep avanza y recoge discos.
+- **Velocidad y obstáculos progresivos (dentro y entre niveles)**: cada nivel arranca ligeramente más rápido y con mayor densidad de obstáculos que el anterior (Fase 1: `5.8→10.6`, Fase 2: `6.8→12.2`, Fase 3: `7.9→13.8`), y dentro de cada fase aumentan poco a poco la velocidad y la frecuencia de cables y vinilos rotos manteniendo siempre un corredor esquivable.
 - **Josep Il·lusió** en 3D low-poly hecho con formas básicas avanzando automáticamente por el pentagrama de 5 líneas con cámara lateral.
 - Controles con flechas ↑ / ↓ en teclado y deslizamiento arriba / abajo en pantalla táctil (sin salto ni ataque).
 - **Equipo Sons Locals (PNJ)**: ilustración de las tres integrantes del pódcast con bocadillos de diálogo para tutorial visual, presentación de artistas, consejos y transiciones entre niveles.

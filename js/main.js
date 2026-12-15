@@ -201,9 +201,10 @@ function buclePrincipal() {
     estado.velocidadActual = THREE.MathUtils.damp(
       estado.velocidadActual,
       velocidadObjetivo,
-      4.0,
+      2.5,
       dt
     );
+    const distanciaAnterior = estado.distanciaRecorrida;
     estado.distanciaRecorrida += estado.velocidadActual * dt;
 
     actualizarJugador3D(
@@ -211,7 +212,7 @@ function buclePrincipal() {
       dt,
       estado.distanciaRecorrida,
       estado.velocidadActual,
-      nivelActual.velocidadInicial
+      obtenerNivelConfig(0).velocidadInicial
     );
     comprobarColisiones(
       entidadesCtrl.entidades,
@@ -221,7 +222,8 @@ function buclePrincipal() {
       (texto, color) => {
         const pos = obtenerPosicionPantallaJugador();
         hud.mostrarAviso(texto, color, pos.x, pos.y);
-      }
+      },
+      distanciaAnterior
     );
 
     if (estado.vidas <= 0) {
