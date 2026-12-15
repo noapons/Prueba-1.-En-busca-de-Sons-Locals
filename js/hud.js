@@ -17,10 +17,16 @@ export function crearHud(callbacks) {
   const guiaTextoEnJuego = document.getElementById('guia-texto-en-juego');
 
   const btnSonido = document.getElementById('btn-sonido');
+  const btnTutorialContinuar = document.getElementById('btn-tutorial-continuar');
+  const btnTutorialAtras = document.getElementById('btn-tutorial-atras');
   const btnJugar = document.getElementById('btn-jugar');
   const btnSiguienteFase = document.getElementById('btn-siguiente-fase');
   const btnReiniciarTodo = document.getElementById('btn-reiniciar-todo');
   const btnReintentarDerrota = document.getElementById('btn-reintentar-derrota');
+
+  const tutorialPaso1 = document.getElementById('tutorial-paso-1');
+  const tutorialPaso2 = document.getElementById('tutorial-paso-2');
+  const tutorialMetaDiscos = document.getElementById('tutorial-meta-discos');
 
   const pantallas = {
     [FASES.INICIO]: document.getElementById('pantalla-inicio'),
@@ -60,7 +66,20 @@ export function crearHud(callbacks) {
   }
 
   let timerGuia = null;
+  let tutorialPaso = 1;
 
+  function mostrarPasoTutorial(paso) {
+    tutorialPaso = paso;
+    if (tutorialPaso1) tutorialPaso1.hidden = paso !== 1;
+    if (tutorialPaso2) tutorialPaso2.hidden = paso !== 2;
+  }
+
+  btnTutorialContinuar?.addEventListener('click', () => {
+    mostrarPasoTutorial(2);
+  });
+  btnTutorialAtras?.addEventListener('click', () => {
+    mostrarPasoTutorial(1);
+  });
   btnJugar.addEventListener('click', callbacks.onIniciar);
   btnSiguienteFase.addEventListener('click', callbacks.onSiguienteFase);
   btnReiniciarTodo.addEventListener('click', callbacks.onReiniciarAventura);
@@ -148,8 +167,16 @@ export function crearHud(callbacks) {
       inicioSobretitulo.textContent = `Fase ${nivel.numero} de 3 · ${nivel.procedencia} · ${nivel.artista}`;
       tituloInicio.textContent = nivel.titulo;
       inicioBocadillo.textContent = nivel.presentacion;
+      if (tutorialMetaDiscos) {
+        tutorialMetaDiscos.textContent = `${nivel.totalDiscos}/${nivel.totalDiscos}`;
+      }
       btnJugar.textContent = `Empezar Fase ${nivel.numero}`;
-    } else if (estado.fase === FASES.VICTORIA_FASE) {
+      mostrarPasoTutorial(tutorialPaso);
+    } else {
+      tutorialPaso = 1;
+    }
+
+    if (estado.fase === FASES.VICTORIA_FASE) {
       const siguiente = obtenerNivelConfig(estado.indiceNivel + 1);
       victoriaFaseSobretitulo.textContent = `Fase ${nivel.numero} completada · ${nivel.artista}`;
       victoriaFaseDiscos.textContent = `${estado.discos}/${nivel.totalDiscos}`;

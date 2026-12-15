@@ -195,8 +195,76 @@ class GestorAudio {
     });
   }
 
+  // Trompeta triste clásica de fallo («wah-wah-wah-waaaah»)
   derrota() {
-    this.golpeCable(true);
+    const ctx = this.asegurarContexto();
+    if (!ctx) return;
+
+    const ahora = ctx.currentTime;
+    const pasos = [
+      { inicio: 0.0, dur: 0.28, freq: 293.66, freqFin: 282.0, vibrato: false },
+      { inicio: 0.32, dur: 0.28, freq: 277.18, freqFin: 266.0, vibrato: false },
+      { inicio: 0.64, dur: 0.28, freq: 261.63, freqFin: 251.0, vibrato: false },
+      { inicio: 0.96, dur: 0.92, freq: 246.94, freqFin: 218.0, vibrato: true },
+    ];
+
+    for (const paso of pasos) {
+      const t0 = ahora + paso.inicio;
+      const tFin = t0 + paso.dur;
+
+      const oscSaw = ctx.createOscillator();
+      const oscTri = ctx.createOscillator();
+      oscSaw.type = 'sawtooth';
+      oscTri.type = 'triangle';
+
+      oscSaw.frequency.setValueAtTime(paso.freq, t0);
+      oscTri.frequency.setValueAtTime(paso.freq * 0.5, t0);
+
+      if (paso.vibrato) {
+        oscSaw.frequency.setValueAtTime(paso.freq, t0 + 0.14);
+        oscSaw.frequency.exponentialRampToValueAtTime(paso.freqFin, tFin);
+        oscTri.frequency.setValueAtTime(paso.freq * 0.5, t0 + 0.14);
+        oscTri.frequency.exponentialRampToValueAtTime(paso.freqFin * 0.5, tFin);
+
+        const lfo = ctx.createOscillator();
+        const lfoGain = ctx.createGain();
+        lfo.type = 'sine';
+        lfo.frequency.value = 5.8;
+        lfoGain.gain.setValueAtTime(0, t0);
+        lfoGain.gain.linearRampToValueAtTime(6.5, t0 + 0.24);
+        lfo.connect(lfoGain);
+        lfoGain.connect(oscSaw.frequency);
+        lfo.start(t0);
+        lfo.stop(tFin + 0.04);
+      } else {
+        oscSaw.frequency.exponentialRampToValueAtTime(paso.freqFin, tFin);
+        oscTri.frequency.exponentialRampToValueAtTime(paso.freqFin * 0.5, tFin);
+      }
+
+      // Filtro lowpass tipo sordina de trompeta para articular el «wah»
+      const filtro = ctx.createBiquadFilter();
+      filtro.type = 'lowpass';
+      filtro.Q.value = 3.2;
+      filtro.frequency.setValueAtTime(520, t0);
+      filtro.frequency.exponentialRampToValueAtTime(1480, t0 + 0.09);
+      filtro.frequency.exponentialRampToValueAtTime(560, tFin);
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.linearRampToValueAtTime(0.095, t0 + 0.035);
+      gain.gain.setValueAtTime(0.085, tFin - 0.09);
+      gain.gain.exponentialRampToValueAtTime(0.0001, tFin);
+
+      oscSaw.connect(filtro);
+      oscTri.connect(filtro);
+      filtro.connect(gain);
+      gain.connect(ctx.destination);
+
+      oscSaw.start(t0);
+      oscTri.start(t0);
+      oscSaw.stop(tFin + 0.04);
+      oscTri.stop(tFin + 0.04);
+    }
   }
 
   // Base musical procedural discreta adaptada al estilo de cada fase

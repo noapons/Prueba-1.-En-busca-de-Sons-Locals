@@ -2,43 +2,100 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { CONFIG, obtenerYLinea } from './config.js';
 
-const CICLO_DECORACION = 78;
+const CICLO_DECORACION = 110;
 const _dummyCompas = new THREE.Object3D();
+
+const PALETAS_VISUALES = {
+  alicia: {
+    cieloFondo: 0x7fd4ff,
+    niebla: 0xaee6ff,
+    nieblaCerca: 36,
+    nieblaLejos: 94,
+    luzHemiCielo: 0xffffff,
+    luzHemiSuelo: 0x38bdf8,
+    luzHemiIntensidad: 1.2,
+    luzPrincipal: 0xfffef0,
+    luzPrincipalIntensidad: 1.55,
+    luzContra: 0x60a5fa,
+    luzContraIntensidad: 0.75,
+    pentagramaBanda: 0xffffff,
+    pentagramaOpacidad: 0.88,
+    pentagramaLinea: 0x1d4ed8,
+    pentagramaActivo: 0x0099ff,
+    compas: 0x38bdf8,
+  },
+  verano: {
+    cieloFondo: 0x26d0f5,
+    niebla: 0x7be9ff,
+    nieblaCerca: 38,
+    nieblaLejos: 98,
+    luzHemiCielo: 0xfff8db,
+    luzHemiSuelo: 0x06b6d4,
+    luzHemiIntensidad: 1.25,
+    luzPrincipal: 0xffe89e,
+    luzPrincipalIntensidad: 1.7,
+    luzContra: 0xff8c42,
+    luzContraIntensidad: 0.7,
+    pentagramaBanda: 0xfffbeb,
+    pentagramaOpacidad: 0.86,
+    pentagramaLinea: 0x0369a1,
+    pentagramaActivo: 0xff6b00,
+    compas: 0x06b6d4,
+  },
+  pirata: {
+    cieloFondo: 0x09050f,
+    niebla: 0x240712,
+    nieblaCerca: 36,
+    nieblaLejos: 94,
+    luzHemiCielo: 0x94a3b8,
+    luzHemiSuelo: 0x7f1d1d,
+    luzHemiIntensidad: 1.15,
+    luzPrincipal: 0xf8fafc,
+    luzPrincipalIntensidad: 1.65,
+    luzContra: 0xff1e2d,
+    luzContraIntensidad: 1.3,
+    pentagramaBanda: 0x111522,
+    pentagramaOpacidad: 0.88,
+    pentagramaLinea: 0xe2e8f0,
+    pentagramaActivo: 0xff1e2d,
+    compas: 0xef4444,
+  },
+};
 
 const PATRONES_TEMA = {
   alicia: [
-    { tipo: 'florRosa', x: 5, y: -6.4, z: -4.8, escala: 1.05 },
-    { tipo: 'bolaMundo', x: 13, y: 6.4, z: -6.5, escala: 1.1 },
-    { tipo: 'dinero', x: 20, y: -6.3, z: -5.4, escala: 1.0 },
-    { tipo: 'reloj', x: 27, y: 6.6, z: -6.0, escala: 1.0 },
-    { tipo: 'cucaracha', x: 33, y: -6.7, z: -4.6, escala: 1.0 },
-    { tipo: 'conejo', x: 41, y: -6.1, z: -5.8, escala: 1.05 },
-    { tipo: 'cartaCorazones', x: 48, y: 6.3, z: -5.6, escala: 1.0 },
-    { tipo: 'sombrero', x: 56, y: 6.5, z: -6.2, escala: 1.05 },
-    { tipo: 'tetera', x: 64, y: -6.2, z: -5.5, escala: 1.05 },
-    { tipo: 'lemaAlicia', x: 71, y: 6.35, z: -6.6, escala: 1.0 },
+    { tipo: 'florRosa', x: 7, y: -7.1, z: -8.6, escala: 2.55 },
+    { tipo: 'bolaMundo', x: 18, y: 7.5, z: -10.2, escala: 2.45 },
+    { tipo: 'reloj', x: 29, y: -7.2, z: -9.4, escala: 2.35 },
+    { tipo: 'dinero', x: 40, y: 7.4, z: -9.8, escala: 2.35 },
+    { tipo: 'conejo', x: 51, y: -7.0, z: -9.2, escala: 2.45 },
+    { tipo: 'cartaCorazones', x: 62, y: 7.4, z: -9.6, escala: 2.3 },
+    { tipo: 'cucaracha', x: 73, y: -7.6, z: -8.8, escala: 2.25 },
+    { tipo: 'sombrero', x: 84, y: 7.4, z: -10.0, escala: 2.4 },
+    { tipo: 'tetera', x: 95, y: -7.2, z: -9.2, escala: 2.45 },
+    { tipo: 'lemaAlicia', x: 103, y: 7.5, z: -10.2, escala: 2.1 },
   ],
   verano: [
-    { tipo: 'flotador', x: 6, y: -6.3, z: -5.2, escala: 1.08 },
-    { tipo: 'sombrilla', x: 14, y: -6.0, z: -6.0, escala: 1.1 },
-    { tipo: 'pelota', x: 22, y: 6.4, z: -5.8, escala: 1.05 },
-    { tipo: 'cremaSolar', x: 30, y: -6.3, z: -5.0, escala: 1.05 },
-    { tipo: 'chanclas', x: 38, y: 6.3, z: -5.5, escala: 1.05 },
-    { tipo: 'flotador', x: 46, y: 6.4, z: -6.0, escala: 0.95 },
-    { tipo: 'sombrilla', x: 54, y: -6.1, z: -5.6, escala: 1.05 },
-    { tipo: 'pelota', x: 62, y: -6.3, z: -4.9, escala: 1.0 },
-    { tipo: 'chanclas', x: 70, y: -6.4, z: -5.4, escala: 1.05 },
+    { tipo: 'sombrilla', x: 8, y: -6.9, z: -9.6, escala: 2.7 },
+    { tipo: 'flotador', x: 20, y: 7.4, z: -9.8, escala: 2.35 },
+    { tipo: 'palmera', x: 32, y: -7.3, z: -11.0, escala: 2.75 },
+    { tipo: 'pelota', x: 44, y: 7.4, z: -9.5, escala: 2.35 },
+    { tipo: 'cremaSolar', x: 56, y: -7.1, z: -8.9, escala: 2.4 },
+    { tipo: 'chanclas', x: 68, y: 7.4, z: -9.6, escala: 2.35 },
+    { tipo: 'sombrilla', x: 80, y: -6.9, z: -9.8, escala: 2.6 },
+    { tipo: 'flotador', x: 92, y: -7.4, z: -8.8, escala: 2.25 },
+    { tipo: 'palmera', x: 102, y: 7.2, z: -11.4, escala: 2.35 },
   ],
   pirata: [
-    { tipo: 'calavera', x: 6, y: 6.4, z: -5.6, escala: 1.05 },
-    { tipo: 'barcoPirata', x: 15, y: -6.1, z: -6.8, escala: 1.12 },
-    { tipo: 'rayo', x: 23, y: 6.6, z: -6.0, escala: 1.05 },
-    { tipo: 'ancla', x: 31, y: -6.2, z: -5.2, escala: 1.05 },
-    { tipo: 'sirena', x: 40, y: -6.1, z: -5.8, escala: 1.05 },
-    { tipo: 'barrilPirata', x: 48, y: -6.4, z: -5.0, escala: 1.05 },
-    { tipo: 'rayo', x: 56, y: 6.5, z: -5.8, escala: 1.05 },
-    { tipo: 'calavera', x: 64, y: -6.3, z: -5.4, escala: 1.0 },
-    { tipo: 'ancla', x: 72, y: 6.3, z: -5.8, escala: 1.0 },
+    { tipo: 'barcoPirata', x: 10, y: -6.9, z: -11.2, escala: 2.85 },
+    { tipo: 'calavera', x: 23, y: 7.4, z: -9.6, escala: 2.45 },
+    { tipo: 'garraDiablo', x: 35, y: -7.1, z: -10.5, escala: 2.75 },
+    { tipo: 'rayo', x: 47, y: 7.5, z: -9.8, escala: 2.55 },
+    { tipo: 'ancla', x: 59, y: -7.0, z: -9.2, escala: 2.45 },
+    { tipo: 'sirena', x: 72, y: -7.0, z: -9.8, escala: 2.45 },
+    { tipo: 'barrilPirata', x: 84, y: -7.3, z: -8.8, escala: 2.35 },
+    { tipo: 'rayo', x: 95, y: 7.5, z: -9.6, escala: 2.45 },
+    { tipo: 'calavera', x: 104, y: 7.4, z: -10.0, escala: 2.35 },
   ],
 };
 
@@ -50,10 +107,10 @@ export function crearEscena3D(renderer, isSoftwareGl, nivelInicial) {
   scene.environment = envTex;
   pmremGenerator.dispose();
 
-  const luzHemi = new THREE.HemisphereLight(0xeef8ff, 0x93c5fd, 1.05);
+  const luzHemi = new THREE.HemisphereLight(0xffffff, 0x38bdf8, 1.2);
   scene.add(luzHemi);
 
-  const luzPrincipal = new THREE.DirectionalLight(0xfffbeb, 1.45);
+  const luzPrincipal = new THREE.DirectionalLight(0xfffef0, 1.55);
   luzPrincipal.position.set(10, 16, 18);
   if (!isSoftwareGl) {
     luzPrincipal.castShadow = true;
@@ -70,8 +127,8 @@ export function crearEscena3D(renderer, isSoftwareGl, nivelInicial) {
   scene.add(luzPrincipal);
   scene.add(luzPrincipal.target);
 
-  const luzContra = new THREE.DirectionalLight(0xdbeafe, 0.55);
-  luzContra.position.set(-12, 6, -10);
+  const luzContra = new THREE.DirectionalLight(0x60a5fa, 0.75);
+  luzContra.position.set(-12, 6, -12);
   scene.add(luzContra);
 
   const raizNivel = new THREE.Group();
@@ -104,17 +161,21 @@ export function crearEscena3D(renderer, isSoftwareGl, nivelInicial) {
   function cargarNivel(nivelConfig) {
     limpiarNivelAnterior();
 
-    const c = nivelConfig.coloresEscena;
-    scene.background = new THREE.Color(c.cieloFondo);
-    scene.fog = new THREE.Fog(c.niebla, 30, 74);
+    const paleta = PALETAS_VISUALES[nivelConfig.tema] || PALETAS_VISUALES.alicia;
+    scene.background = new THREE.Color(paleta.cieloFondo);
+    scene.fog = new THREE.Fog(paleta.niebla, paleta.nieblaCerca, paleta.nieblaLejos);
 
-    luzHemi.color.setHex(c.luzHemiCielo);
-    luzHemi.groundColor.setHex(c.luzHemiSuelo);
-    luzPrincipal.color.setHex(c.luzPrincipal);
-    luzPrincipal.intensity = c.luzPrincipalIntensidad;
-    luzContra.color.setHex(c.luzContra);
+    luzHemi.color.setHex(paleta.luzHemiCielo);
+    luzHemi.groundColor.setHex(paleta.luzHemiSuelo);
+    luzHemi.intensity = paleta.luzHemiIntensidad;
 
-    grupoPentagrama = crearPentagramaInfinito3D(nivelConfig);
+    luzPrincipal.color.setHex(paleta.luzPrincipal);
+    luzPrincipal.intensity = paleta.luzPrincipalIntensidad;
+
+    luzContra.color.setHex(paleta.luzContra);
+    luzContra.intensity = paleta.luzContraIntensidad;
+
+    grupoPentagrama = crearPentagramaInfinito3D(paleta);
     raizNivel.add(grupoPentagrama.grupo);
 
     decoraciones = crearDecoracionesTema3D(renderer, nivelConfig);
@@ -150,7 +211,7 @@ export function crearEscena3D(renderer, isSoftwareGl, nivelInicial) {
 
     if (decoraciones) {
       const baseCiclo =
-        Math.floor((distanciaRecorrida - 24) / CICLO_DECORACION) * CICLO_DECORACION;
+        Math.floor((distanciaRecorrida - 32) / CICLO_DECORACION) * CICLO_DECORACION;
 
       for (let idx = 0; idx < decoraciones.bloques.length; idx++) {
         decoraciones.bloques[idx].position.x = baseCiclo + idx * CICLO_DECORACION;
@@ -158,13 +219,18 @@ export function crearEscena3D(renderer, isSoftwareGl, nivelInicial) {
 
       for (const item of decoraciones.animables) {
         item.mesh.position.y =
-          item.yBase + Math.sin(tiempo * 1.35 + item.fase) * 0.22;
+          item.yBase + Math.sin(tiempo * 1.25 + item.fase) * 0.28;
         item.mesh.rotation.y =
-          item.rotYBase + Math.sin(tiempo * 0.7 + item.fase) * 0.14;
+          item.rotYBase + Math.sin(tiempo * 0.65 + item.fase) * 0.16;
+      }
+
+      for (const ola of decoraciones.olas) {
+        ola.position.y = ola.userData.yBase + Math.sin(tiempo * 1.9 + ola.userData.fase) * 0.18;
       }
 
       if (decoraciones.astro) {
-        decoraciones.astro.position.x = distanciaRecorrida + 17;
+        decoraciones.astro.position.x = distanciaRecorrida + 20;
+        decoraciones.astro.rotation.z = tiempo * 0.14;
       }
     }
   }
@@ -177,18 +243,17 @@ export function crearEscena3D(renderer, isSoftwareGl, nivelInicial) {
   return { scene, cargarNivel, actualizar, destruir };
 }
 
-function crearPentagramaInfinito3D(nivelConfig) {
+function crearPentagramaInfinito3D(paleta) {
   const grupo = new THREE.Group();
-  const c = nivelConfig.coloresEscena;
   const largo = CONFIG.escenario.largoVentanaPentagrama;
 
   const bandaGeo = new THREE.PlaneGeometry(largo, 10.4);
   const bandaMat = new THREE.MeshStandardMaterial({
-    color: c.pentagramaBanda,
-    roughness: 0.9,
+    color: paleta.pentagramaBanda,
+    roughness: 0.85,
     metalness: 0.0,
     transparent: true,
-    opacity: c.pentagramaOpacidad,
+    opacity: paleta.pentagramaOpacidad,
   });
   const banda = new THREE.Mesh(bandaGeo, bandaMat);
   banda.position.set(10, 0, CONFIG.escenario.fondoZ);
@@ -203,9 +268,9 @@ function crearPentagramaInfinito3D(nivelConfig) {
   );
   rielGeo.rotateZ(Math.PI / 2);
   const rielMat = new THREE.MeshStandardMaterial({
-    color: c.pentagramaLinea,
-    roughness: 0.45,
-    metalness: 0.2,
+    color: paleta.pentagramaLinea,
+    roughness: 0.35,
+    metalness: 0.25,
     flatShading: true,
   });
 
@@ -217,15 +282,15 @@ function crearPentagramaInfinito3D(nivelConfig) {
     rieles.push(riel);
   }
 
-  const resaltadorGeo = new THREE.CylinderGeometry(0.085, 0.085, 22, 10);
+  const resaltadorGeo = new THREE.CylinderGeometry(0.095, 0.095, 22, 10);
   resaltadorGeo.rotateZ(Math.PI / 2);
   const resaltadorMat = new THREE.MeshStandardMaterial({
-    color: c.pentagramaActivo,
-    emissive: c.pentagramaActivo,
-    emissiveIntensity: 0.4,
-    roughness: 0.3,
+    color: paleta.pentagramaActivo,
+    emissive: paleta.pentagramaActivo,
+    emissiveIntensity: 0.55,
+    roughness: 0.25,
     transparent: true,
-    opacity: 0.65,
+    opacity: 0.72,
   });
   const resaltadorLinea = new THREE.Mesh(resaltadorGeo, resaltadorMat);
   resaltadorLinea.position.set(0, 0, -0.18);
@@ -234,11 +299,11 @@ function crearPentagramaInfinito3D(nivelConfig) {
   const cantidadCompases = CONFIG.escenario.cantidadCompasesVentana;
   const alturaPentagrama =
     (CONFIG.escenario.lineasPentagrama - 1) * CONFIG.escenario.espacioEntreLineas;
-  const compasGeo = new THREE.BoxGeometry(0.09, alturaPentagrama, 0.08);
+  const compasGeo = new THREE.BoxGeometry(0.1, alturaPentagrama, 0.08);
   const compasMat = new THREE.MeshStandardMaterial({
-    color: c.compas,
-    roughness: 0.6,
-    metalness: 0.1,
+    color: paleta.compas,
+    roughness: 0.5,
+    metalness: 0.15,
   });
   const compasesMesh = new THREE.InstancedMesh(compasGeo, compasMat, cantidadCompases);
   compasesMesh.frustumCulled = false;
@@ -251,23 +316,61 @@ function crearDecoracionesTema3D(renderer, nivelConfig) {
   const grupo = new THREE.Group();
   const bloques = [];
   const animables = [];
+  const olas = [];
   const tema = nivelConfig.tema;
   const patron = PATRONES_TEMA[tema] || PATRONES_TEMA.alicia;
 
   let astro = null;
   if (tema === 'verano') {
-    astro = new THREE.Mesh(
-      new THREE.IcosahedronGeometry(2.1, 1),
-      new THREE.MeshBasicMaterial({ color: 0xfde047 })
+    astro = new THREE.Group();
+    const solCore = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(3.1, 1),
+      new THREE.MeshBasicMaterial({ color: 0xffd000 })
     );
-    astro.position.set(17, 7.2, -16);
+    astro.add(solCore);
+    const rayMat = new THREE.MeshBasicMaterial({ color: 0xff9e00, side: THREE.DoubleSide });
+    for (let r = 0; r < 10; r++) {
+      const ang = (r * Math.PI * 2) / 10;
+      const rayo = new THREE.Mesh(new THREE.ConeGeometry(0.55, 1.7, 4), rayMat);
+      rayo.position.set(Math.cos(ang) * 4.15, Math.sin(ang) * 4.15, -0.2);
+      rayo.rotation.z = ang - Math.PI / 2;
+      astro.add(rayo);
+    }
+    astro.position.set(20, 8.6, -21);
     grupo.add(astro);
   } else if (tema === 'pirata') {
-    astro = new THREE.Mesh(
-      new THREE.IcosahedronGeometry(1.9, 1),
-      new THREE.MeshBasicMaterial({ color: 0x991b1b })
+    astro = new THREE.Group();
+    const luna = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(3.0, 1),
+      new THREE.MeshBasicMaterial({ color: 0xef233c })
     );
-    astro.position.set(17, 7.2, -16);
+    astro.add(luna);
+    const halo = new THREE.Mesh(
+      new THREE.RingGeometry(3.4, 4.4, 24),
+      new THREE.MeshBasicMaterial({
+        color: 0xff4d6d,
+        transparent: true,
+        opacity: 0.32,
+        side: THREE.DoubleSide,
+      })
+    );
+    astro.add(halo);
+    astro.position.set(20, 8.6, -21);
+    grupo.add(astro);
+  } else {
+    // Sol fantástico blanco/celeste de Alicia
+    astro = new THREE.Group();
+    const discoAstro = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(2.8, 1),
+      new THREE.MeshBasicMaterial({ color: 0xffffff })
+    );
+    astro.add(discoAstro);
+    const anilloAstro = new THREE.Mesh(
+      new THREE.TorusGeometry(3.7, 0.16, 6, 20),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+    );
+    astro.add(anilloAstro);
+    astro.position.set(20, 8.8, -21);
     grupo.add(astro);
   }
 
@@ -275,80 +378,130 @@ function crearDecoracionesTema3D(renderer, nivelConfig) {
     const bloque = new THREE.Group();
 
     if (tema === 'alicia') {
-      for (let c = 0; c < 4; c++) {
+      // Colinas fantásticas alternando blanco brillante y azul turquesa saturado
+      for (let c = 0; c < 5; c++) {
         const colina = new THREE.Mesh(
-          new THREE.ConeGeometry(12, 5.2, 6),
+          new THREE.ConeGeometry(16, 7.6, 7),
           new THREE.MeshStandardMaterial({
-            color: c % 2 === 0 ? 0xffffff : 0xcbe8fd,
-            roughness: 0.9,
+            color: c % 2 === 0 ? 0xffffff : 0x38bdf8,
+            roughness: 0.72,
             flatShading: true,
           })
         );
-        colina.position.set(10 + c * 19.5, -8.8, -10.5);
-        colina.scale.set(1.2, 1, 0.55);
+        colina.position.set(11 + c * 22, -10.8, -15.5);
+        colina.scale.set(1.25, 1, 0.55);
         bloque.add(colina);
       }
-      for (let n = 0; n < 4; n++) {
-        const nube = crearNubeLowPoly(0xffffff);
-        nube.position.set(8 + n * 19, 7.6 + (n % 2) * 0.9, -11);
+      // Arcos decorativos estilizados azul/rosa al fondo
+      for (let a = 0; a < 3; a++) {
+        const arco = new THREE.Mesh(
+          new THREE.TorusGeometry(4.2, 0.48, 7, 16, Math.PI),
+          new THREE.MeshStandardMaterial({
+            color: a % 2 === 0 ? 0xf472b6 : 0x0284c7,
+            roughness: 0.45,
+            flatShading: true,
+          })
+        );
+        arco.position.set(22 + a * 36, -9.8, -16.5);
+        bloque.add(arco);
+      }
+      for (let n = 0; n < 5; n++) {
+        const nube = crearNubeLowPoly(0xffffff, 1.55);
+        nube.position.set(10 + n * 22, 9.2 + (n % 2) * 1.1, -15);
         bloque.add(nube);
       }
     } else if (tema === 'verano') {
       const mar = new THREE.Mesh(
-        new THREE.BoxGeometry(CICLO_DECORACION + 6, 3.2, 4),
+        new THREE.BoxGeometry(CICLO_DECORACION + 12, 4.4, 5),
         new THREE.MeshStandardMaterial({
-          color: 0x06b6d4,
-          roughness: 0.35,
-          metalness: 0.15,
+          color: 0x0096c7,
+          roughness: 0.28,
+          metalness: 0.22,
           flatShading: true,
         })
       );
-      mar.position.set(CICLO_DECORACION * 0.5, -8.4, -10.5);
+      mar.position.set(CICLO_DECORACION * 0.5, -9.8, -14.5);
       bloque.add(mar);
 
-      const arena = new THREE.Mesh(
-        new THREE.BoxGeometry(CICLO_DECORACION + 6, 2.2, 3.5),
-        new THREE.MeshStandardMaterial({
-          color: 0xfde68a,
-          roughness: 0.9,
-          flatShading: true,
-        })
-      );
-      arena.position.set(CICLO_DECORACION * 0.5, -7.8, -7.5);
-      bloque.add(arena);
-
-      for (let n = 0; n < 4; n++) {
-        const nube = crearNubeLowPoly(0xffffff);
-        nube.position.set(7 + n * 19, 7.6 + (n % 2) * 0.8, -11);
-        bloque.add(nube);
+      // Crestas de olas animadas
+      for (let w = 0; w < 6; w++) {
+        const ola = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.65, 0.8, 16, 6),
+          new THREE.MeshStandardMaterial({
+            color: w % 2 === 0 ? 0x00d4ff : 0xffffff,
+            roughness: 0.35,
+            flatShading: true,
+          })
+        );
+        ola.rotation.z = Math.PI / 2;
+        ola.position.set(10 + w * 18, -7.85, -12.4);
+        ola.userData.yBase = -7.85;
+        ola.userData.fase = w * 1.15;
+        bloque.add(ola);
+        olas.push(ola);
       }
-    } else {
-      const marOscuro = new THREE.Mesh(
-        new THREE.BoxGeometry(CICLO_DECORACION + 6, 3.4, 4),
-        new THREE.MeshStandardMaterial({
-          color: 0x1e293b,
-          roughness: 0.45,
-          metalness: 0.3,
-          flatShading: true,
-        })
-      );
-      marOscuro.position.set(CICLO_DECORACION * 0.5, -8.5, -10.5);
-      bloque.add(marOscuro);
 
-      const cubierta = new THREE.Mesh(
-        new THREE.BoxGeometry(CICLO_DECORACION + 6, 1.8, 3.2),
+      const arena = new THREE.Mesh(
+        new THREE.BoxGeometry(CICLO_DECORACION + 12, 3.2, 4.2),
         new THREE.MeshStandardMaterial({
-          color: 0x451a03,
+          color: 0xffcb47,
           roughness: 0.85,
           flatShading: true,
         })
       );
-      cubierta.position.set(CICLO_DECORACION * 0.5, -7.9, -7.6);
+      arena.position.set(CICLO_DECORACION * 0.5, -9.5, -10.4);
+      bloque.add(arena);
+
+      for (let n = 0; n < 5; n++) {
+        const nube = crearNubeLowPoly(0xffffff, 1.5);
+        nube.position.set(9 + n * 22, 9.2 + (n % 2) * 0.9, -15.5);
+        bloque.add(nube);
+      }
+    } else {
+      const marOscuro = new THREE.Mesh(
+        new THREE.BoxGeometry(CICLO_DECORACION + 12, 4.8, 5),
+        new THREE.MeshStandardMaterial({
+          color: 0x0f172a,
+          roughness: 0.32,
+          metalness: 0.38,
+          flatShading: true,
+        })
+      );
+      marOscuro.position.set(CICLO_DECORACION * 0.5, -9.8, -14.5);
+      bloque.add(marOscuro);
+
+      for (let w = 0; w < 6; w++) {
+        const olaOscura = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.7, 0.9, 16, 6),
+          new THREE.MeshStandardMaterial({
+            color: w % 2 === 0 ? 0x1e293b : 0x7f1d1d,
+            roughness: 0.4,
+            metalness: 0.3,
+            flatShading: true,
+          })
+        );
+        olaOscura.rotation.z = Math.PI / 2;
+        olaOscura.position.set(10 + w * 18, -7.8, -12.3);
+        olaOscura.userData.yBase = -7.8;
+        olaOscura.userData.fase = w * 1.25;
+        bloque.add(olaOscura);
+        olas.push(olaOscura);
+      }
+
+      const cubierta = new THREE.Mesh(
+        new THREE.BoxGeometry(CICLO_DECORACION + 12, 2.8, 4.0),
+        new THREE.MeshStandardMaterial({
+          color: 0x3b1808,
+          roughness: 0.78,
+          flatShading: true,
+        })
+      );
+      cubierta.position.set(CICLO_DECORACION * 0.5, -9.5, -10.5);
       bloque.add(cubierta);
 
-      for (let n = 0; n < 4; n++) {
-        const nubeTormenta = crearNubeLowPoly(0x334155);
-        nubeTormenta.position.set(9 + n * 19, 7.7 + (n % 2) * 0.7, -11);
+      for (let n = 0; n < 5; n++) {
+        const nubeTormenta = crearNubeLowPoly(0x272038, 1.65);
+        nubeTormenta.position.set(11 + n * 22, 9.2 + (n % 2) * 0.8, -15);
         bloque.add(nubeTormenta);
       }
     }
@@ -363,7 +516,7 @@ function crearDecoracionesTema3D(renderer, nivelConfig) {
         mesh,
         yBase: def.y,
         rotYBase: mesh.rotation.y,
-        fase: def.x * 0.23,
+        fase: def.x * 0.19,
       });
     }
 
@@ -371,27 +524,28 @@ function crearDecoracionesTema3D(renderer, nivelConfig) {
     bloques.push(bloque);
   }
 
-  return { grupo, bloques, animables, astro };
+  return { grupo, bloques, animables, olas, astro };
 }
 
-function crearNubeLowPoly(colorHex) {
+function crearNubeLowPoly(colorHex, escala = 1) {
   const g = new THREE.Group();
   const mat = new THREE.MeshStandardMaterial({
     color: colorHex,
-    roughness: 0.85,
+    roughness: 0.82,
     flatShading: true,
   });
   const esferas = [
-    [0, 0, 0, 1.1],
-    [-1.0, -0.2, 0.1, 0.8],
-    [1.05, -0.15, -0.1, 0.85],
-    [0.2, 0.35, 0.1, 0.75],
+    [0, 0, 0, 1.15],
+    [-1.05, -0.2, 0.1, 0.85],
+    [1.1, -0.15, -0.1, 0.9],
+    [0.2, 0.38, 0.1, 0.8],
   ];
   for (const [x, y, z, r] of esferas) {
     const m = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 0), mat);
     m.position.set(x, y, z);
     g.add(m);
   }
+  g.scale.setScalar(escala);
   return g;
 }
 
@@ -399,301 +553,442 @@ function crearMotivoLowPoly(tipo, renderer) {
   const g = new THREE.Group();
   const matBlanco = new THREE.MeshStandardMaterial({
     color: 0xffffff,
-    roughness: 0.65,
+    roughness: 0.45,
     flatShading: true,
   });
   const matAzulClaro = new THREE.MeshStandardMaterial({
-    color: 0xbae6fd,
-    roughness: 0.55,
+    color: 0x38bdf8,
+    roughness: 0.38,
+    metalness: 0.1,
     flatShading: true,
   });
   const matTinta = new THREE.MeshStandardMaterial({
-    color: 0x1e3a5f,
-    roughness: 0.5,
+    color: 0x0f172a,
+    roughness: 0.4,
+    metalness: 0.2,
     flatShading: true,
   });
 
   switch (tipo) {
     case 'florRosa': {
-      const tallo = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.08, 0.1, 1.4, 6),
-        new THREE.MeshStandardMaterial({ color: 0x60a5fa, roughness: 0.7, flatShading: true })
-      );
-      tallo.position.y = -0.7;
-      g.add(tallo);
-      const petaloMat = new THREE.MeshStandardMaterial({
-        color: 0xf9a8d4,
+      const talloMat = new THREE.MeshStandardMaterial({
+        color: 0x10b981,
         roughness: 0.55,
         flatShading: true,
       });
-      for (let i = 0; i < 5; i++) {
-        const ang = (i * Math.PI * 2) / 5;
-        const petalo = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.65, 5), petaloMat);
-        petalo.position.set(Math.cos(ang) * 0.48, Math.sin(ang) * 0.48, 0);
+      const tallo = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, 1.55, 7), talloMat);
+      tallo.position.y = -0.75;
+      g.add(tallo);
+      for (const lado of [-1, 1]) {
+        const hoja = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.62, 5), talloMat);
+        hoja.position.set(lado * 0.34, -0.75 + lado * 0.1, 0);
+        hoja.rotation.z = -lado * 1.05;
+        g.add(hoja);
+      }
+      const petaloMat = new THREE.MeshStandardMaterial({
+        color: 0xff3b9a,
+        emissive: 0x9d174d,
+        emissiveIntensity: 0.18,
+        roughness: 0.35,
+        flatShading: true,
+      });
+      for (let i = 0; i < 6; i++) {
+        const ang = (i * Math.PI * 2) / 6;
+        const petalo = new THREE.Mesh(new THREE.ConeGeometry(0.36, 0.78, 6), petaloMat);
+        petalo.position.set(Math.cos(ang) * 0.56, Math.sin(ang) * 0.56, 0);
         petalo.rotation.z = ang - Math.PI / 2;
         g.add(petalo);
       }
-      g.add(new THREE.Mesh(new THREE.IcosahedronGeometry(0.28, 0), matBlanco));
+      const centroFlor = new THREE.Mesh(
+        new THREE.IcosahedronGeometry(0.34, 1),
+        new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.35, flatShading: true })
+      );
+      g.add(centroFlor);
       break;
     }
 
     case 'dinero': {
-      const billete = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.78, 0.1), matBlanco);
-      billete.rotation.z = -0.18;
+      const verdeMat = new THREE.MeshStandardMaterial({
+        color: 0x10b981,
+        roughness: 0.45,
+        flatShading: true,
+      });
+      const oroMat = new THREE.MeshStandardMaterial({
+        color: 0xfacc15,
+        metalness: 0.65,
+        roughness: 0.25,
+        flatShading: true,
+      });
+      const billete = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.88, 0.12), matBlanco);
+      billete.rotation.z = -0.15;
       g.add(billete);
-      const marco = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.54, 0.12), matAzulClaro);
-      marco.rotation.z = -0.18;
+      const marco = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.64, 0.14), verdeMat);
+      marco.rotation.z = -0.15;
       g.add(marco);
-      const moneda = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.32, 0.32, 0.1, 8),
-        new THREE.MeshStandardMaterial({
-          color: 0x7dd3fc,
-          metalness: 0.45,
-          roughness: 0.35,
-          flatShading: true,
-        })
-      );
-      moneda.rotation.x = Math.PI / 2;
-      moneda.position.set(0.55, -0.35, 0.16);
-      g.add(moneda);
+      const centro = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.16, 10), matBlanco);
+      centro.rotation.x = Math.PI / 2;
+      g.add(centro);
+      for (const [cx, cy] of [
+        [0.64, -0.38],
+        [-0.58, 0.36],
+      ]) {
+        const moneda = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.12, 10), oroMat);
+        moneda.rotation.x = Math.PI / 2;
+        moneda.position.set(cx, cy, 0.18);
+        g.add(moneda);
+      }
       break;
     }
 
     case 'cucaracha': {
-      const cuerpo = new THREE.Mesh(
-        new THREE.SphereGeometry(0.55, 7, 5),
-        new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.65, flatShading: true })
-      );
-      cuerpo.scale.set(1.35, 0.58, 0.72);
+      const corazaMat = new THREE.MeshStandardMaterial({
+        color: 0x475569,
+        roughness: 0.32,
+        metalness: 0.45,
+        flatShading: true,
+      });
+      const cuerpo = new THREE.Mesh(new THREE.SphereGeometry(0.62, 8, 6), corazaMat);
+      cuerpo.scale.set(1.4, 0.62, 0.76);
       g.add(cuerpo);
-      const cabeza = new THREE.Mesh(new THREE.IcosahedronGeometry(0.26, 0), matTinta);
-      cabeza.position.set(0.68, 0.04, 0);
+      const brillo = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.1, 0.45), matAzulClaro);
+      brillo.position.set(-0.08, 0.32, 0);
+      g.add(brillo);
+      const cabeza = new THREE.Mesh(new THREE.IcosahedronGeometry(0.3, 0), matTinta);
+      cabeza.position.set(0.75, 0.05, 0);
       g.add(cabeza);
       for (const lado of [-1, 1]) {
         for (let p = -1; p <= 1; p++) {
-          const pata = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.45, 5), matTinta);
-          pata.position.set(p * 0.28, -0.25, lado * 0.35);
-          pata.rotation.x = lado * 0.6;
+          const pata = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.035, 0.56, 5), matTinta);
+          pata.position.set(p * 0.32, -0.28, lado * 0.42);
+          pata.rotation.x = lado * 0.65;
           g.add(pata);
         }
-        const antena = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.55, 4), matTinta);
-        antena.position.set(0.92, 0.18, lado * 0.12);
-        antena.rotation.z = -0.9;
-        antena.rotation.y = lado * 0.3;
+        const antena = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.02, 0.7, 4), matTinta);
+        antena.position.set(1.02, 0.22, lado * 0.14);
+        antena.rotation.z = -0.95;
+        antena.rotation.y = lado * 0.32;
         g.add(antena);
       }
       break;
     }
 
     case 'bolaMundo': {
-      g.add(new THREE.Mesh(new THREE.IcosahedronGeometry(0.85, 1), matAzulClaro));
-      const cont1 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.38, 0), matBlanco);
-      cont1.position.set(-0.32, 0.28, 0.62);
+      const oceanoMat = new THREE.MeshStandardMaterial({
+        color: 0x0ea5e9,
+        roughness: 0.35,
+        metalness: 0.12,
+        flatShading: true,
+      });
+      const tierraMat = new THREE.MeshStandardMaterial({
+        color: 0x22c55e,
+        roughness: 0.6,
+        flatShading: true,
+      });
+      g.add(new THREE.Mesh(new THREE.IcosahedronGeometry(0.92, 1), oceanoMat));
+      const cont1 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.42, 0), tierraMat);
+      cont1.position.set(-0.34, 0.3, 0.66);
       g.add(cont1);
-      const cont2 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.35, 0), matBlanco);
-      cont2.position.set(0.35, -0.22, 0.62);
+      const cont2 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.38, 0), tierraMat);
+      cont2.position.set(0.38, -0.24, 0.66);
       g.add(cont2);
-      const negroMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
-      const ecuador = new THREE.Mesh(new THREE.TorusGeometry(0.88, 0.04, 6, 18), negroMat);
+      const polo = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.45, 0.14, 8), matBlanco);
+      polo.position.y = 0.88;
+      g.add(polo);
+      const negroMat = new THREE.MeshBasicMaterial({ color: 0x050811 });
+      const ecuador = new THREE.Mesh(new THREE.TorusGeometry(0.96, 0.055, 6, 22), negroMat);
       ecuador.rotation.x = Math.PI / 2;
       g.add(ecuador);
-      g.add(new THREE.Mesh(new THREE.TorusGeometry(0.88, 0.04, 6, 18), negroMat));
-      const aro = new THREE.Mesh(new THREE.TorusGeometry(0.9, 0.045, 6, 18), negroMat);
+      g.add(new THREE.Mesh(new THREE.TorusGeometry(0.96, 0.055, 6, 22), negroMat));
+      const aro = new THREE.Mesh(new THREE.TorusGeometry(1.0, 0.06, 6, 22), negroMat);
       aro.rotation.y = Math.PI / 2;
       g.add(aro);
       break;
     }
 
     case 'reloj': {
-      const caja = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.22, 12), matBlanco);
+      const oroMat = new THREE.MeshStandardMaterial({
+        color: 0xf59e0b,
+        metalness: 0.72,
+        roughness: 0.25,
+        flatShading: true,
+      });
+      const caja = new THREE.Mesh(new THREE.CylinderGeometry(0.84, 0.84, 0.24, 16), matBlanco);
       caja.rotation.x = Math.PI / 2;
       g.add(caja);
-      g.add(new THREE.Mesh(new THREE.TorusGeometry(0.75, 0.08, 6, 14), matTinta));
-      const anilla = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.05, 6, 10), matTinta);
-      anilla.position.y = 0.92;
+      g.add(new THREE.Mesh(new THREE.TorusGeometry(0.84, 0.1, 8, 18), oroMat));
+      const anilla = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.06, 6, 12), oroMat);
+      anilla.position.y = 1.05;
       g.add(anilla);
-      const m1 = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.46, 0.06), matTinta);
-      m1.position.set(0, 0.2, 0.14);
+      const m1 = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.52, 0.07), matTinta);
+      m1.position.set(0, 0.24, 0.15);
       g.add(m1);
-      const m2 = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.07, 0.06), matTinta);
-      m2.position.set(0.16, 0, 0.14);
+      const m2 = new THREE.Mesh(
+        new THREE.BoxGeometry(0.42, 0.08, 0.07),
+        new THREE.MeshStandardMaterial({ color: 0xe11d48, flatShading: true })
+      );
+      m2.position.set(0.19, 0, 0.15);
       g.add(m2);
       break;
     }
 
     case 'conejo': {
-      const torso = new THREE.Mesh(new THREE.ConeGeometry(0.56, 0.95, 7), matAzulClaro);
-      torso.position.y = -0.35;
+      const chalecoMat = new THREE.MeshStandardMaterial({
+        color: 0x2563eb,
+        roughness: 0.5,
+        flatShading: true,
+      });
+      const rosaOreja = new THREE.MeshStandardMaterial({
+        color: 0xf472b6,
+        roughness: 0.5,
+        flatShading: true,
+      });
+      const torso = new THREE.Mesh(new THREE.ConeGeometry(0.62, 1.05, 8), chalecoMat);
+      torso.position.y = -0.38;
       g.add(torso);
-      const cabeza = new THREE.Mesh(new THREE.IcosahedronGeometry(0.42, 0), matBlanco);
-      cabeza.position.y = 0.35;
+      const pajarita = new THREE.Mesh(
+        new THREE.BoxGeometry(0.46, 0.18, 0.14),
+        new THREE.MeshStandardMaterial({ color: 0xe11d48, flatShading: true })
+      );
+      pajarita.position.set(0, 0.02, 0.36);
+      g.add(pajarita);
+      const cabeza = new THREE.Mesh(new THREE.IcosahedronGeometry(0.46, 1), matBlanco);
+      cabeza.position.y = 0.38;
       g.add(cabeza);
       for (const lado of [-1, 1]) {
-        const oreja = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.85, 5), matBlanco);
-        oreja.position.set(lado * 0.22, 0.98, 0);
-        oreja.rotation.z = -lado * 0.16;
+        const oreja = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.96, 6), matBlanco);
+        oreja.position.set(lado * 0.24, 1.06, 0);
+        oreja.rotation.z = -lado * 0.18;
         g.add(oreja);
+        const interior = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.65, 5), rosaOreja);
+        interior.position.set(lado * 0.24, 1.02, 0.08);
+        interior.rotation.z = -lado * 0.18;
+        g.add(interior);
       }
-      const nariz = new THREE.Mesh(
-        new THREE.OctahedronGeometry(0.09, 0),
-        new THREE.MeshStandardMaterial({ color: 0xf472b6, flatShading: true })
-      );
-      nariz.position.set(0, 0.32, 0.42);
+      const nariz = new THREE.Mesh(new THREE.OctahedronGeometry(0.1, 0), rosaOreja);
+      nariz.position.set(0, 0.35, 0.46);
       g.add(nariz);
       break;
     }
 
     case 'cartaCorazones': {
-      const carta = new THREE.Mesh(new THREE.BoxGeometry(1.05, 1.48, 0.1), matBlanco);
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 360;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, 256, 360);
+      ctx.strokeStyle = '#0284c7';
+      ctx.lineWidth = 12;
+      ctx.strokeRect(10, 10, 236, 340);
+      ctx.fillStyle = '#e11d48';
+      ctx.font = 'bold 46px Georgia, serif';
+      ctx.fillText('A', 28, 62);
+      ctx.fillText('♥', 26, 104);
+      ctx.font = 'bold 130px Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('♥', 128, 185);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      const carta = new THREE.Mesh(
+        new THREE.BoxGeometry(1.18, 1.66, 0.12),
+        new THREE.MeshStandardMaterial({ map: tex, roughness: 0.45 })
+      );
       carta.rotation.z = 0.12;
       g.add(carta);
-      const corazonMat = new THREE.MeshStandardMaterial({
-        color: 0xf43f5e,
-        roughness: 0.45,
-        flatShading: true,
-      });
-      const l1 = new THREE.Mesh(new THREE.IcosahedronGeometry(0.18, 0), corazonMat);
-      l1.position.set(-0.12, 0.1, 0.09);
-      g.add(l1);
-      const l2 = new THREE.Mesh(new THREE.IcosahedronGeometry(0.18, 0), corazonMat);
-      l2.position.set(0.12, 0.1, 0.09);
-      g.add(l2);
-      const punta = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.38, 4), corazonMat);
-      punta.rotation.z = Math.PI;
-      punta.position.set(0, -0.1, 0.09);
-      g.add(punta);
       break;
     }
 
     case 'sombrero': {
       g.rotation.z = -0.14;
-      const copa = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.44, 0.92, 8), matBlanco);
-      copa.position.y = 0.2;
+      const sombreroMat = new THREE.MeshStandardMaterial({
+        color: 0x0ea5e9,
+        roughness: 0.42,
+        flatShading: true,
+      });
+      const cintaMat = new THREE.MeshStandardMaterial({
+        color: 0xff3b9a,
+        roughness: 0.38,
+        flatShading: true,
+      });
+      const copa = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.48, 1.05, 10), sombreroMat);
+      copa.position.y = 0.25;
       g.add(copa);
-      const cinta = new THREE.Mesh(new THREE.CylinderGeometry(0.47, 0.46, 0.22, 8), matAzulClaro);
+      const cinta = new THREE.Mesh(new THREE.CylinderGeometry(0.51, 0.5, 0.26, 10), cintaMat);
       cinta.position.y = -0.12;
       g.add(cinta);
-      const ala = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 0.1, 10), matBlanco);
-      ala.position.y = -0.28;
+      const ala = new THREE.Mesh(new THREE.CylinderGeometry(1.08, 1.08, 0.12, 12), matBlanco);
+      ala.position.y = -0.3;
       g.add(ala);
+      const tarjeta = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.42, 0.05), matBlanco);
+      tarjeta.position.set(0.46, 0.14, 0.3);
+      tarjeta.rotation.z = 0.22;
+      g.add(tarjeta);
       break;
     }
 
     case 'tetera': {
-      const cuerpo = new THREE.Mesh(new THREE.IcosahedronGeometry(0.68, 1), matBlanco);
-      cuerpo.scale.set(1.1, 0.85, 1.0);
+      const porcelana = new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        roughness: 0.28,
+        metalness: 0.08,
+        flatShading: true,
+      });
+      const cuerpo = new THREE.Mesh(new THREE.IcosahedronGeometry(0.75, 1), porcelana);
+      cuerpo.scale.set(1.15, 0.88, 1.0);
       g.add(cuerpo);
-      const banda = new THREE.Mesh(new THREE.TorusGeometry(0.66, 0.07, 6, 12), matAzulClaro);
+      const banda = new THREE.Mesh(
+        new THREE.TorusGeometry(0.74, 0.09, 6, 14),
+        new THREE.MeshStandardMaterial({ color: 0xff3b9a, roughness: 0.35, flatShading: true })
+      );
       banda.rotation.x = Math.PI / 2;
       g.add(banda);
-      const asa = new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.07, 6, 10), matBlanco);
-      asa.position.set(0.65, 0.05, 0);
+      const asa = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.08, 6, 12), matAzulClaro);
+      asa.position.set(0.74, 0.06, 0);
       g.add(asa);
-      const pitorro = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.62, 6), matBlanco);
-      pitorro.position.set(-0.75, 0.12, 0);
+      const pitorro = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.72, 6), matAzulClaro);
+      pitorro.position.set(-0.84, 0.14, 0);
       pitorro.rotation.z = 0.95;
       g.add(pitorro);
-      const tapa = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.34, 0.18, 8), matAzulClaro);
-      tapa.position.y = 0.58;
+      const tapa = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 0.2, 10), matAzulClaro);
+      tapa.position.y = 0.65;
       g.add(tapa);
       break;
     }
 
     case 'lemaAlicia': {
       const c = document.createElement('canvas');
-      c.width = 512;
-      c.height = 128;
+      c.width = 640;
+      c.height = 170;
       const ctx = c.getContext('2d');
       ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, 512, 128);
-      ctx.strokeStyle = '#60a5fa';
-      ctx.lineWidth = 8;
-      ctx.strokeRect(8, 8, 496, 112);
-      ctx.fillStyle = '#1e3a5f';
-      ctx.font = 'bold 28px Georgia, serif';
+      ctx.fillRect(0, 0, 640, 170);
+      ctx.strokeStyle = '#ff3b9a';
+      ctx.lineWidth = 10;
+      ctx.strokeRect(10, 10, 620, 150);
+      ctx.strokeStyle = '#0284c7';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(20, 20, 600, 130);
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 36px Georgia, serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('«Arriba el capital,', 256, 46);
-      ctx.fillText('abajo las flores»', 256, 86);
+      ctx.fillText('«Arriba el capital,', 320, 62);
+      ctx.fillText('abajo las flores»', 320, 114);
       const tex = new THREE.CanvasTexture(c);
       tex.colorSpace = THREE.SRGBColorSpace;
       tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
       const placa = new THREE.Mesh(
-        new THREE.BoxGeometry(3.2, 0.95, 0.12),
-        new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6 })
+        new THREE.BoxGeometry(3.4, 1.05, 0.14),
+        new THREE.MeshStandardMaterial({ map: tex, roughness: 0.45 })
       );
       g.add(placa);
       break;
     }
 
     case 'flotador': {
-      const aroMat = new THREE.MeshStandardMaterial({
-        color: 0xfb7185,
-        roughness: 0.35,
+      const coralMat = new THREE.MeshStandardMaterial({
+        color: 0xff4d6d,
+        roughness: 0.25,
         flatShading: true,
       });
-      g.add(new THREE.Mesh(new THREE.TorusGeometry(0.7, 0.25, 8, 14), aroMat));
-      const franja = new THREE.Mesh(new THREE.TorusGeometry(0.7, 0.26, 8, 6, Math.PI * 0.45), matBlanco);
+      const amarilloMat = new THREE.MeshStandardMaterial({
+        color: 0xffd000,
+        roughness: 0.25,
+        flatShading: true,
+      });
+      g.add(new THREE.Mesh(new THREE.TorusGeometry(0.78, 0.29, 10, 18), coralMat));
+      const franja = new THREE.Mesh(
+        new THREE.TorusGeometry(0.78, 0.305, 10, 8, Math.PI * 0.45),
+        matBlanco
+      );
       g.add(franja);
-      const franja2 = franja.clone();
+      const franja2 = new THREE.Mesh(
+        new THREE.TorusGeometry(0.78, 0.305, 10, 8, Math.PI * 0.45),
+        amarilloMat
+      );
       franja2.rotation.z = Math.PI;
       g.add(franja2);
       break;
     }
 
     case 'cremaSolar': {
+      const c = document.createElement('canvas');
+      c.width = 160;
+      c.height = 240;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#ffda29';
+      ctx.fillRect(0, 0, 160, 240);
+      ctx.fillStyle = '#ff6b00';
+      ctx.beginPath();
+      ctx.arc(80, 95, 40, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#0057b8';
+      ctx.font = 'bold 28px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('SPF 50', 80, 175);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
       const bote = new THREE.Mesh(
-        new THREE.BoxGeometry(0.72, 1.15, 0.32),
-        new THREE.MeshStandardMaterial({ color: 0xfef08a, roughness: 0.4, flatShading: true })
+        new THREE.BoxGeometry(0.84, 1.32, 0.38),
+        new THREE.MeshStandardMaterial({ map: tex, roughness: 0.32 })
       );
       g.add(bote);
       const tapon = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.18, 0.2, 0.24, 8),
-        new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.4, flatShading: true })
+        new THREE.CylinderGeometry(0.22, 0.24, 0.28, 10),
+        new THREE.MeshStandardMaterial({ color: 0xff6b00, roughness: 0.35, flatShading: true })
       );
-      tapon.position.y = 0.68;
+      tapon.position.y = 0.78;
       g.add(tapon);
-      const sol = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.22, 0.22, 0.35, 8),
-        new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.4, flatShading: true })
-      );
-      sol.rotation.x = Math.PI / 2;
-      g.add(sol);
       break;
     }
 
     case 'sombrilla': {
-      g.rotation.z = 0.12;
-      const palo = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.85, 6), matBlanco);
+      g.rotation.z = 0.1;
+      const palo = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 2.05, 8), matBlanco);
       palo.position.y = -0.35;
       g.add(palo);
       const copa = new THREE.Mesh(
-        new THREE.ConeGeometry(1.15, 0.52, 8),
-        new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.5, flatShading: true })
+        new THREE.ConeGeometry(1.32, 0.62, 10),
+        new THREE.MeshStandardMaterial({ color: 0xff4d6d, roughness: 0.4, flatShading: true })
       );
-      copa.position.y = 0.65;
+      copa.position.y = 0.72;
       g.add(copa);
-      const copaCoral = new THREE.Mesh(
-        new THREE.ConeGeometry(1.16, 0.52, 4, 1, false, 0, Math.PI),
-        new THREE.MeshStandardMaterial({ color: 0xfb7185, roughness: 0.5, flatShading: true })
+      const copa2 = new THREE.Mesh(
+        new THREE.ConeGeometry(1.33, 0.62, 5, 1, false, 0, Math.PI),
+        new THREE.MeshStandardMaterial({ color: 0xffd000, roughness: 0.4, flatShading: true })
       );
-      copaCoral.position.y = 0.655;
-      g.add(copaCoral);
+      copa2.position.y = 0.728;
+      g.add(copa2);
+      const remate = new THREE.Mesh(
+        new THREE.SphereGeometry(0.14, 8, 6),
+        new THREE.MeshStandardMaterial({ color: 0x0096c7, flatShading: true })
+      );
+      remate.position.y = 1.06;
+      g.add(remate);
       break;
     }
 
     case 'pelota': {
-      g.add(new THREE.Mesh(new THREE.IcosahedronGeometry(0.68, 1), matBlanco));
+      g.add(new THREE.Mesh(new THREE.IcosahedronGeometry(0.76, 1), matBlanco));
       g.add(
         new THREE.Mesh(
-          new THREE.SphereGeometry(0.7, 8, 6, 0, Math.PI * 0.65),
-          new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.35, flatShading: true })
+          new THREE.SphereGeometry(0.78, 10, 6, 0, Math.PI * 0.65),
+          new THREE.MeshStandardMaterial({ color: 0x0077b6, roughness: 0.25, flatShading: true })
         )
       );
       g.add(
         new THREE.Mesh(
-          new THREE.SphereGeometry(0.7, 8, 6, Math.PI, Math.PI * 0.65),
-          new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.35, flatShading: true })
+          new THREE.SphereGeometry(0.78, 10, 6, Math.PI, Math.PI * 0.65),
+          new THREE.MeshStandardMaterial({ color: 0xffd000, roughness: 0.25, flatShading: true })
+        )
+      );
+      g.add(
+        new THREE.Mesh(
+          new THREE.SphereGeometry(0.78, 10, 6, Math.PI * 0.65, Math.PI * 0.35),
+          new THREE.MeshStandardMaterial({ color: 0xff4d6d, roughness: 0.25, flatShading: true })
         )
       );
       break;
@@ -702,25 +997,25 @@ function crearMotivoLowPoly(tipo, renderer) {
     case 'chanclas': {
       for (const idx of [-1, 1]) {
         const par = new THREE.Group();
-        par.position.set(idx * 0.38, idx * 0.1, 0);
-        par.rotation.z = idx * 0.18;
+        par.position.set(idx * 0.42, idx * 0.12, 0);
+        par.rotation.z = idx * 0.2;
         par.add(
           new THREE.Mesh(
-            new THREE.BoxGeometry(0.52, 1.05, 0.12),
-            new THREE.MeshStandardMaterial({ color: 0x2dd4bf, roughness: 0.6, flatShading: true })
+            new THREE.BoxGeometry(0.58, 1.15, 0.14),
+            new THREE.MeshStandardMaterial({ color: 0x00d4ff, roughness: 0.45, flatShading: true })
           )
         );
         const tiraMat = new THREE.MeshStandardMaterial({
-          color: 0xf97316,
-          roughness: 0.5,
+          color: 0xff6b00,
+          roughness: 0.4,
           flatShading: true,
         });
-        const tira1 = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.42, 5), tiraMat);
-        tira1.position.set(-0.1, 0.12, 0.1);
+        const tira1 = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.48, 6), tiraMat);
+        tira1.position.set(-0.11, 0.14, 0.11);
         tira1.rotation.z = -0.45;
         par.add(tira1);
-        const tira2 = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.42, 5), tiraMat);
-        tira2.position.set(0.1, 0.12, 0.1);
+        const tira2 = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.48, 6), tiraMat);
+        tira2.position.set(0.11, 0.14, 0.11);
         tira2.rotation.z = 0.45;
         par.add(tira2);
         g.add(par);
@@ -728,28 +1023,61 @@ function crearMotivoLowPoly(tipo, renderer) {
       break;
     }
 
-    case 'calavera': {
-      const huesoMat = new THREE.MeshStandardMaterial({
-        color: 0xe2e8f0,
-        roughness: 0.65,
+    case 'palmera': {
+      const troncoMat = new THREE.MeshStandardMaterial({
+        color: 0x92400e,
+        roughness: 0.8,
         flatShading: true,
       });
-      const oscuroMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, flatShading: true });
-      const cráneo = new THREE.Mesh(new THREE.IcosahedronGeometry(0.56, 1), huesoMat);
-      cráneo.position.y = 0.16;
+      const hojaMat = new THREE.MeshStandardMaterial({
+        color: 0x16a34a,
+        roughness: 0.48,
+        flatShading: true,
+      });
+      for (let s = 0; s < 4; s++) {
+        const seg = new THREE.Mesh(new THREE.CylinderGeometry(0.15 - s * 0.015, 0.18 - s * 0.015, 0.55, 7), troncoMat);
+        seg.position.set(s * 0.09, -0.7 + s * 0.48, 0);
+        seg.rotation.z = -0.14;
+        g.add(seg);
+      }
+      for (let f = 0; f < 6; f++) {
+        const ang = (f * Math.PI * 2) / 6;
+        const hoja = new THREE.Mesh(new THREE.ConeGeometry(0.28, 1.25, 5), hojaMat);
+        hoja.position.set(0.32 + Math.cos(ang) * 0.52, 1.0 + Math.sin(ang) * 0.18, Math.sin(ang) * 0.45);
+        hoja.rotation.z = -Math.cos(ang) * 1.15;
+        hoja.rotation.x = Math.sin(ang) * 0.9;
+        g.add(hoja);
+      }
+      break;
+    }
+
+    case 'calavera': {
+      const huesoMat = new THREE.MeshStandardMaterial({
+        color: 0xf1f5f9,
+        roughness: 0.5,
+        flatShading: true,
+      });
+      const ojoFuegoMat = new THREE.MeshStandardMaterial({
+        color: 0xff1e2d,
+        emissive: 0xdc2626,
+        emissiveIntensity: 0.9,
+        flatShading: true,
+      });
+      const cráneo = new THREE.Mesh(new THREE.IcosahedronGeometry(0.64, 1), huesoMat);
+      cráneo.position.y = 0.18;
       g.add(cráneo);
-      const mandibula = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.34, 0.42), huesoMat);
-      mandibula.position.set(0, -0.26, 0.06);
+      const mandibula = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.38, 0.46), huesoMat);
+      mandibula.position.set(0, -0.3, 0.06);
       g.add(mandibula);
-      for (const sx of [-0.18, 0.18]) {
-        const ojo = new THREE.Mesh(new THREE.IcosahedronGeometry(0.12, 0), oscuroMat);
-        ojo.position.set(sx, 0.16, 0.48);
+      for (const sx of [-0.21, 0.21]) {
+        const ojo = new THREE.Mesh(new THREE.IcosahedronGeometry(0.14, 0), ojoFuegoMat);
+        ojo.position.set(sx, 0.18, 0.54);
         g.add(ojo);
       }
       for (const rot of [-0.65, 0.65]) {
-        const hueso = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 1.5, 6), huesoMat);
+        const hueso = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 1.75, 7), huesoMat);
         hueso.rotation.z = rot;
-        hueso.position.set(0, -0.35, -0.2);
+        hueso.position.set(0, -0.38, -0.22);
         g.add(hueso);
       }
       break;
@@ -758,101 +1086,141 @@ function crearMotivoLowPoly(tipo, renderer) {
     case 'ancla': {
       const hierroMat = new THREE.MeshStandardMaterial({
         color: 0x94a3b8,
-        metalness: 0.75,
-        roughness: 0.35,
+        metalness: 0.85,
+        roughness: 0.26,
         flatShading: true,
       });
-      g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 1.45, 6), hierroMat));
-      const barra = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.14, 0.14), hierroMat);
-      barra.position.y = 0.38;
+      g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 1.65, 8), hierroMat));
+      const barra = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.16, 0.16), hierroMat);
+      barra.position.y = 0.44;
       g.add(barra);
-      const arco = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.1, 6, 12, Math.PI), hierroMat);
+      const arco = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.12, 7, 14, Math.PI), hierroMat);
       arco.rotation.z = Math.PI;
-      arco.position.y = -0.22;
+      arco.position.y = -0.25;
       g.add(arco);
-      const argolla = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.05, 6, 10), hierroMat);
-      argolla.position.y = 0.85;
+      const argolla = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.06, 6, 12), hierroMat);
+      argolla.position.y = 0.96;
       g.add(argolla);
       break;
     }
 
     case 'rayo': {
       const rayoMat = new THREE.MeshStandardMaterial({
-        color: 0xef4444,
-        emissive: 0xdc2626,
-        emissiveIntensity: 0.55,
-        roughness: 0.3,
+        color: 0xff2a2a,
+        emissive: 0xff4500,
+        emissiveIntensity: 0.85,
+        roughness: 0.2,
         flatShading: true,
       });
-      const seg1 = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.9, 0.14), rayoMat);
-      seg1.position.set(0.12, 0.42, 0);
+      const seg1 = new THREE.Mesh(new THREE.BoxGeometry(0.34, 1.05, 0.16), rayoMat);
+      seg1.position.set(0.14, 0.48, 0);
       seg1.rotation.z = -0.45;
       g.add(seg1);
-      const seg2 = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.95, 0.14), rayoMat);
-      seg2.position.set(-0.08, -0.35, 0);
+      const seg2 = new THREE.Mesh(new THREE.BoxGeometry(0.28, 1.1, 0.16), rayoMat);
+      seg2.position.set(-0.1, -0.4, 0);
       seg2.rotation.z = -0.5;
       g.add(seg2);
       break;
     }
 
     case 'barcoPirata': {
+      g.rotation.z = 0.14;
       const maderaOscura = new THREE.MeshStandardMaterial({
-        color: 0x78350f,
-        roughness: 0.8,
+        color: 0x5c240a,
+        roughness: 0.72,
         flatShading: true,
       });
-      const velaOscura = new THREE.MeshStandardMaterial({
-        color: 0x1e293b,
-        roughness: 0.7,
-        flatShading: true,
-      });
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#141722';
+      ctx.fillRect(0, 0, 256, 256);
+      ctx.strokeStyle = '#ef233c';
+      ctx.lineWidth = 10;
+      ctx.strokeRect(10, 10, 236, 236);
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath();
+      ctx.arc(128, 108, 42, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ef233c';
+      ctx.beginPath();
+      ctx.arc(112, 102, 10, 0, Math.PI * 2);
+      ctx.arc(144, 102, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#f8fafc';
+      ctx.lineWidth = 14;
+      ctx.beginPath();
+      ctx.moveTo(72, 186);
+      ctx.lineTo(184, 146);
+      ctx.moveTo(184, 186);
+      ctx.lineTo(72, 146);
+      ctx.stroke();
+      const velaTex = new THREE.CanvasTexture(c);
+      velaTex.colorSpace = THREE.SRGBColorSpace;
+      velaTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+
+      const velaMat = new THREE.MeshStandardMaterial({ map: velaTex, roughness: 0.65 });
       const rojoMat = new THREE.MeshStandardMaterial({
-        color: 0xdc2626,
-        roughness: 0.5,
+        color: 0xef233c,
+        emissive: 0x7f1d1d,
+        emissiveIntensity: 0.45,
+        roughness: 0.4,
         flatShading: true,
       });
-      const casco = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 0.65, 0.65, 6), maderaOscura);
-      casco.scale.set(1.6, 1, 0.65);
-      casco.position.y = -0.35;
+      const casco = new THREE.Mesh(new THREE.CylinderGeometry(1.25, 0.72, 0.75, 7), maderaOscura);
+      casco.scale.set(1.7, 1, 0.65);
+      casco.position.y = -0.4;
       g.add(casco);
-      const mastil = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 1.85, 6), maderaOscura);
-      mastil.position.y = 0.55;
+      const mastil = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 2.05, 6), maderaOscura);
+      mastil.position.y = 0.62;
       g.add(mastil);
-      const vela = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.95, 0.08), velaOscura);
-      vela.position.set(0, 0.62, 0.06);
+      const vela = new THREE.Mesh(new THREE.BoxGeometry(1.25, 1.08, 0.08), velaMat);
+      vela.position.set(0, 0.68, 0.06);
       g.add(vela);
-      const bandera = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.48, 4), rojoMat);
+      const bandera = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.56, 4), rojoMat);
       bandera.rotation.z = -Math.PI / 2;
-      bandera.position.set(0.25, 1.45, 0);
+      bandera.position.set(0.28, 1.65, 0);
       g.add(bandera);
       break;
     }
 
     case 'sirena': {
       const cola = new THREE.Mesh(
-        new THREE.ConeGeometry(0.32, 1.1, 6),
-        new THREE.MeshStandardMaterial({ color: 0x0d9488, roughness: 0.4, flatShading: true })
+        new THREE.ConeGeometry(0.36, 1.25, 7),
+        new THREE.MeshStandardMaterial({
+          color: 0x14b8a6,
+          metalness: 0.35,
+          roughness: 0.3,
+          flatShading: true,
+        })
       );
-      cola.position.y = -0.45;
+      cola.position.y = -0.5;
       cola.rotation.z = Math.PI + 0.25;
       g.add(cola);
       const torso = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.2, 0.24, 0.55, 6),
-        new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.6, flatShading: true })
+        new THREE.CylinderGeometry(0.22, 0.26, 0.6, 7),
+        new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.55, flatShading: true })
       );
-      torso.position.y = 0.25;
+      torso.position.y = 0.28;
       g.add(torso);
       const cabeza = new THREE.Mesh(
-        new THREE.IcosahedronGeometry(0.24, 0),
-        new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.6, flatShading: true })
+        new THREE.IcosahedronGeometry(0.27, 0),
+        new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.55, flatShading: true })
       );
-      cabeza.position.y = 0.66;
+      cabeza.position.y = 0.72;
       g.add(cabeza);
       const pelo = new THREE.Mesh(
-        new THREE.ConeGeometry(0.3, 0.55, 5),
-        new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.5, flatShading: true })
+        new THREE.ConeGeometry(0.34, 0.64, 6),
+        new THREE.MeshStandardMaterial({
+          color: 0xef233c,
+          emissive: 0x7f1d1d,
+          emissiveIntensity: 0.3,
+          roughness: 0.45,
+          flatShading: true,
+        })
       );
-      pelo.position.set(-0.14, 0.58, -0.05);
+      pelo.position.set(-0.16, 0.64, -0.05);
       pelo.rotation.z = 0.45;
       g.add(pelo);
       break;
@@ -861,21 +1229,56 @@ function crearMotivoLowPoly(tipo, renderer) {
     case 'barrilPirata': {
       const madera = new THREE.MeshStandardMaterial({
         color: 0x92400e,
-        roughness: 0.75,
+        roughness: 0.68,
         flatShading: true,
       });
       const aroMat = new THREE.MeshStandardMaterial({
-        color: 0x475569,
-        metalness: 0.7,
-        roughness: 0.4,
+        color: 0xf59e0b,
+        metalness: 0.78,
+        roughness: 0.28,
         flatShading: true,
       });
-      g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.48, 1.1, 9), madera));
-      for (const y of [-0.3, 0.3]) {
-        const aro = new THREE.Mesh(new THREE.TorusGeometry(0.53, 0.05, 5, 12), aroMat);
+      g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.54, 1.24, 10), madera));
+      for (const y of [-0.34, 0.34]) {
+        const aro = new THREE.Mesh(new THREE.TorusGeometry(0.6, 0.06, 6, 14), aroMat);
         aro.rotation.x = Math.PI / 2;
         aro.position.y = y;
         g.add(aro);
+      }
+      const marca = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.18, 0),
+        new THREE.MeshStandardMaterial({ color: 0xef233c, flatShading: true })
+      );
+      marca.position.set(0, 0, 0.58);
+      g.add(marca);
+      break;
+    }
+
+    case 'garraDiablo': {
+      const rocaMat = new THREE.MeshStandardMaterial({
+        color: 0x1e293b,
+        metalness: 0.35,
+        roughness: 0.48,
+        flatShading: true,
+      });
+      const garraMat = new THREE.MeshStandardMaterial({
+        color: 0xef233c,
+        emissive: 0x991b1b,
+        emissiveIntensity: 0.55,
+        metalness: 0.55,
+        roughness: 0.28,
+        flatShading: true,
+      });
+      const base = new THREE.Mesh(new THREE.ConeGeometry(0.85, 0.9, 6), rocaMat);
+      base.position.y = -0.55;
+      g.add(base);
+      const inclinaciones = [-0.45, 0, 0.45];
+      const alturas = [1.25, 1.55, 1.2];
+      for (let i = 0; i < 3; i++) {
+        const pua = new THREE.Mesh(new THREE.ConeGeometry(0.22, alturas[i], 5), garraMat);
+        pua.position.set((i - 1) * 0.42, 0.35, 0);
+        pua.rotation.z = -inclinaciones[i];
+        g.add(pua);
       }
       break;
     }

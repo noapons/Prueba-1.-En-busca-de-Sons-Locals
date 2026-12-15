@@ -43,23 +43,31 @@ body {
 }
 
 /* Temas visuales por fase */
+.aplicacion.tema-alicia {
+  --azul-cielo-claro: #8ed6ff;
+  --azul-borde: #38bdf8;
+  --azul-suave: #0284c7;
+  background: linear-gradient(180deg, #98dcff 0%, #e0f4ff 100%);
+}
+
 .aplicacion.tema-verano {
-  --azul-cielo-claro: #e0f7fa;
-  --azul-borde: #7dd3fc;
-  --azul-suave: #0ea5e9;
+  --azul-cielo-claro: #38d2f6;
+  --azul-borde: #06b6d4;
+  --azul-suave: #ff7b00;
+  background: linear-gradient(180deg, #6ee7f9 0%, #fff3c4 100%);
 }
 
 .aplicacion.tema-pirata {
-  --azul-cielo-claro: #11131d;
-  --azul-borde: #334155;
+  --azul-cielo-claro: #0b0710;
+  --azul-borde: #7f1d1d;
   --azul-suave: #ef4444;
-  background: linear-gradient(180deg, #0f111a 0%, #1e2433 100%);
+  background: linear-gradient(180deg, #09060e 0%, #270b14 100%);
   color: #f8fafc;
 }
 
 .aplicacion.tema-pirata .barra-superior {
-  background-color: #161925;
-  border-bottom-color: #334155;
+  background-color: #130b19;
+  border-bottom-color: #7f1d1d;
 }
 
 .aplicacion.tema-pirata .marca-titulo,
@@ -72,17 +80,17 @@ body {
 .aplicacion.tema-pirata .marcador-etiqueta,
 .aplicacion.tema-pirata .marcador-sub,
 .aplicacion.tema-pirata .barra-inferior {
-  color: #cbd5e1;
+  color: #e2e8f0;
 }
 
 .aplicacion.tema-pirata .boton-secundario {
-  background-color: #1e2433;
+  background-color: #1f1224;
   color: #f8fafc;
-  border-color: #475569;
+  border-color: #991b1b;
 }
 
-.aplicacion.tema-pirata .pantalla-superpuesta {
-  background: rgba(15, 17, 26, 0.84);
+.aplicacion.tema-pirata .pantalla-superpuesta:not(.pantalla-tutorial) {
+  background: rgba(11, 7, 16, 0.88);
 }
 
 /* Barra superior HUD */
@@ -316,25 +324,28 @@ body {
 }
 
 .guia-avatar-mini {
+  width: 76px;
+  height: 57px;
+  object-fit: cover;
   border-radius: 10px;
-  background-color: #ffffff;
-  border: 1px solid #b6dcf5;
+  background-color: #ffd60a;
+  border: 2px solid #0057b8;
   flex-shrink: 0;
 }
 
 .guia-bocadillo-mini {
-  background-color: rgba(255, 255, 255, 0.94);
-  color: #102a43;
-  border: 1px solid #b6dcf5;
+  background-color: rgba(255, 255, 255, 0.96);
+  color: #000000;
+  border: 2px solid #0057b8;
   border-radius: 12px 12px 12px 2px;
   padding: 8px 12px;
   font-size: 0.84rem;
   line-height: 1.4;
-  box-shadow: 0 6px 18px rgba(16, 42, 67, 0.14);
+  box-shadow: 0 6px 18px rgba(16, 42, 67, 0.16);
 }
 
 .guia-autor {
-  color: #0284c7;
+  color: #0057b8;
 }
 
 /* Pantallas superpuestas sin backdrop-filter sobre WebGL */
@@ -346,7 +357,7 @@ body {
   align-items: center;
   justify-content: center;
   padding: 20px;
-  background: rgba(234, 246, 255, 0.86);
+  background: rgba(234, 246, 255, 0.88);
   overflow-y: auto;
 }
 
@@ -358,31 +369,31 @@ body {
   width: 100%;
   max-width: 520px;
   background-color: #ffffff;
-  color: #102a43;
-  border: 1px solid #b6dcf5;
-  border-radius: 14px;
+  color: #000000;
+  border: 2px solid #0284c7;
+  border-radius: 16px;
   padding: 28px;
   text-align: center;
-  box-shadow: 0 14px 36px rgba(16, 42, 67, 0.14);
+  box-shadow: 0 14px 36px rgba(16, 42, 67, 0.18);
 }
 
 .tarjeta-amplia {
-  max-width: 660px;
+  max-width: 700px;
 }
 
 .sobretitulo {
   margin: 0 0 6px 0;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: #243b53;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #0057b8;
 }
 
 .titulo-principal {
   margin: 0 0 16px 0;
   font-family: var(--fuente-titulo);
-  font-size: clamp(1.65rem, 2.8vw, 2.25rem);
+  font-size: clamp(1.7rem, 2.9vw, 2.3rem);
   line-height: 1.15;
-  color: #102a43;
+  color: #000000;
   text-wrap: balance;
 }
 
@@ -390,7 +401,7 @@ body {
   margin: 0 0 18px 0;
   font-size: 0.98rem;
   line-height: 1.55;
-  color: #243b53;
+  color: #000000;
 }
 
 /* Bloque PNJ Equipo Sons Locals + bocadillo de diálogo */
@@ -405,29 +416,39 @@ body {
 .pnj-ilustracion {
   flex-shrink: 0;
   border-radius: 12px;
-  background-color: #f7fbff;
+  object-fit: cover;
+  background-color: #ffd60a;
+  border: 2px solid #0057b8;
+}
+
+.pnj-ilustracion-tutorial {
+  width: 208px;
+  height: 156px;
+  border: 2.5px solid #0057b8;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
 }
 
 .pnj-bocadillo {
   flex: 1;
   background-color: #f7fbff;
-  border: 1px solid #b6dcf5;
+  border: 1.5px solid #b6dcf5;
   border-radius: 14px 14px 14px 4px;
   padding: 12px 16px;
 }
 
 .pnj-etiqueta {
   margin: 0 0 4px 0;
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: 700;
-  color: #0284c7;
+  color: #0057b8;
 }
 
 .pnj-texto {
   margin: 0;
-  font-size: 0.92rem;
+  font-size: 0.93rem;
   line-height: 1.48;
-  color: #102a43;
+  color: #000000;
+  font-weight: 500;
 }
 
 /* Tutorial visual */
@@ -445,22 +466,24 @@ body {
   gap: 6px;
   padding: 12px;
   background-color: #f7fbff;
-  border: 1px solid #d4ecfc;
+  border: 1.5px solid #b6dcf5;
   border-radius: 10px;
 }
 
 .tutorial-paso strong {
   display: block;
-  font-size: 0.86rem;
-  color: #102a43;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #000000;
   margin-bottom: 2px;
 }
 
 .tutorial-paso p {
   margin: 0;
-  font-size: 0.8rem;
-  line-height: 1.4;
-  color: #334e68;
+  font-size: 0.82rem;
+  line-height: 1.42;
+  color: #000000;
+  font-weight: 500;
 }
 
 .tutorial-teclas,
@@ -471,17 +494,358 @@ body {
   width: fit-content;
   min-width: 34px;
   height: 28px;
-  padding: 0 8px;
+  padding: 0 9px;
   border-radius: 6px;
   font-size: 0.85rem;
   font-weight: 700;
-  background-color: #e0f2fe;
-  color: #0369a1;
+  background-color: #0057b8;
+  color: #ffffff;
 }
 
 .tutorial-peligro {
-  background-color: #fee2e2;
-  color: #dc2626;
+  background-color: #ff6b00;
+  color: #000000;
+}
+
+/* Identidad visual Sons Locals para la primera pantalla del tutorial:
+   Amarillo predominante + Azul + Naranja + texto negro de máximo contraste */
+.pantalla-tutorial {
+  background: linear-gradient(145deg, rgba(255, 222, 43, 0.94) 0%, rgba(255, 198, 10, 0.94) 100%);
+}
+
+.pantalla-tutorial .tarjeta-tutorial {
+  background: linear-gradient(180deg, #ffe033 0%, #ffd000 100%);
+  color: #000000;
+  border: 3px solid #0057b8;
+  box-shadow: 0 18px 42px rgba(0, 32, 77, 0.24);
+}
+
+.pantalla-tutorial .sobretitulo {
+  color: #000000;
+  letter-spacing: 0.01em;
+}
+
+.pantalla-tutorial .titulo-principal {
+  color: #000000;
+  text-shadow: 0 2px 0 rgba(255, 255, 255, 0.45);
+}
+
+.pantalla-tutorial .pnj-bocadillo {
+  background-color: #fff6b3;
+  border: 2px solid #0057b8;
+}
+
+.pantalla-tutorial .pnj-etiqueta {
+  color: #004494;
+}
+
+.pantalla-tutorial .pnj-texto {
+  color: #000000;
+}
+
+.pantalla-tutorial .tutorial-paso {
+  background-color: #fff199;
+  border: 2px solid #0057b8;
+}
+
+.pantalla-tutorial .tutorial-paso strong,
+.pantalla-tutorial .tutorial-paso p {
+  color: #000000;
+}
+
+.pantalla-tutorial .tutorial-teclas,
+.pantalla-tutorial .tutorial-icono {
+  background-color: #0057b8;
+  color: #ffffff;
+}
+
+.pantalla-tutorial .tutorial-peligro {
+  background-color: #ff6b00;
+  color: #000000;
+  border: 1.5px solid #000000;
+}
+
+.pantalla-tutorial .boton-primario {
+  background-color: #ff6b00;
+  color: #000000;
+  font-weight: 700;
+  border: 2.5px solid #000000;
+  box-shadow: 0 4px 0 #0057b8;
+}
+
+.pantalla-tutorial .boton-primario:hover {
+  background-color: #0057b8;
+  color: #ffffff;
+  border-color: #000000;
+}
+
+/* Identidad visual Sons Locals para la pantalla de derrota (Game Over) */
+.pantalla-derrota-sons {
+  background: linear-gradient(145deg, rgba(255, 222, 43, 0.94) 0%, rgba(255, 198, 10, 0.94) 100%);
+}
+
+.pantalla-derrota-sons .tarjeta-derrota {
+  background: linear-gradient(180deg, #ffe033 0%, #ffd000 100%);
+  color: #000000;
+  border: 3px solid #0057b8;
+  box-shadow: 0 18px 42px rgba(0, 32, 77, 0.24);
+}
+
+.pantalla-derrota-sons .sobretitulo {
+  color: #000000;
+  letter-spacing: 0.01em;
+}
+
+.pantalla-derrota-sons .titulo-principal {
+  color: #000000;
+  text-shadow: 0 2px 0 rgba(255, 255, 255, 0.45);
+}
+
+.pantalla-derrota-sons .pnj-bocadillo {
+  background-color: #fff6b3;
+  border: 2px solid #0057b8;
+}
+
+.pantalla-derrota-sons .pnj-etiqueta {
+  color: #004494;
+}
+
+.pantalla-derrota-sons .pnj-texto {
+  color: #000000;
+}
+
+.pantalla-derrota-sons .pnj-ilustracion-derrota {
+  border-color: #ff6b00;
+}
+
+.pantalla-derrota-sons .resumen-derrota {
+  background-color: #fff4a3;
+  border: 2.5px solid #0057b8;
+  color: #000000;
+}
+
+.pantalla-derrota-sons .resumen-derrota strong {
+  color: #004494;
+}
+
+.pantalla-derrota-sons .boton-primario {
+  background-color: #ff6b00;
+  color: #000000;
+  font-weight: 700;
+  border: 2.5px solid #000000;
+  box-shadow: 0 4px 0 #0057b8;
+}
+
+.pantalla-derrota-sons .boton-primario:hover {
+  background-color: #0057b8;
+  color: #ffffff;
+  border-color: #000000;
+}
+
+.pnj-bloque-radio {
+  margin-bottom: 22px;
+}
+
+.pnj-ilustracion-tutorial {
+  width: 236px;
+  height: 177px;
+  border: 3px solid #0057b8;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+}
+
+.acciones-tutorial {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 6px;
+}
+
+.paso-indicador {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #000000;
+}
+
+.boton-tutorial-atras {
+  background-color: #fff6b3;
+  color: #000000;
+  border: 2px solid #0057b8;
+  font-weight: 700;
+  padding: 10px 18px;
+}
+
+.boton-tutorial-atras:hover {
+  background-color: #0057b8;
+  color: #ffffff;
+}
+
+.tutorial-iconos-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.tutorial-icono-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 12px;
+  background-color: #fff4a3;
+  border: 2.5px solid #0057b8;
+  border-radius: 12px;
+  color: #000000;
+}
+
+.tutorial-icono-peligro {
+  background-color: #ffe3b3;
+  border-color: #ff6b00;
+}
+
+.tutorial-escena-mini {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 58px;
+}
+
+.teclas-grupo {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.tecla-visual {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 30px;
+  background-color: #0057b8;
+  color: #ffffff;
+  border: 2px solid #000000;
+  border-radius: 6px;
+  font-family: var(--fuente-cuerpo);
+  font-size: 0.95rem;
+  font-weight: 700;
+  box-shadow: 0 2px 0 #000000;
+}
+
+.icono-deslizar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 30px;
+  background-color: #ff6b00;
+  color: #000000;
+  border: 2px solid #000000;
+  border-radius: 6px;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.flecha-accion {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #000000;
+}
+
+.icono-juego-svg,
+.icono-juego-img {
+  display: block;
+  flex-shrink: 0;
+}
+
+.icono-pentagrama {
+  width: 96px;
+  height: 58px;
+}
+
+.icono-nota {
+  width: 36px;
+  height: 38px;
+}
+
+.icono-corazon {
+  width: 28px;
+  height: 28px;
+}
+
+.icono-corazon-mini {
+  width: 22px;
+  height: 22px;
+}
+
+.icono-obstaculo {
+  width: 44px;
+  height: 28px;
+}
+
+.icono-disco-mini {
+  display: block;
+}
+
+.valor-icono,
+.valor-icono-meta {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #000000;
+  font-variant-numeric: tabular-nums;
+}
+
+.valor-icono-meta {
+  padding: 4px 10px;
+  background-color: #0057b8;
+  color: #ffffff;
+  border: 2px solid #000000;
+  border-radius: 8px;
+}
+
+.separador-icono {
+  font-weight: 800;
+  color: #0057b8;
+}
+
+.tutorial-obstaculos-pares {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.par-obstaculo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.valor-icono-peligro {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: #000000;
+}
+
+.tutorial-etiqueta-corta {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #000000;
+  letter-spacing: 0.01em;
+}
+
+@media (max-width: 640px) {
+  .tutorial-iconos-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .acciones-tutorial {
+    flex-direction: column-reverse;
+  }
 }
 
 .resumen-final {

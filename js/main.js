@@ -228,6 +228,8 @@ function buclePrincipal() {
 
     if (estado.vidas <= 0) {
       estado.fase = FASES.DERROTA;
+      jugador.tiempoParpadeoHerida = 0;
+      jugador.modelo.visible = true;
       hud.ocultarGuiaEnJuego();
       audio.detenerMusica();
       audio.derrota();
