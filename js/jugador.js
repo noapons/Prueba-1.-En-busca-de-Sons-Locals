@@ -69,6 +69,60 @@ export function crearJugador3D(scene) {
   copa.position.y = 0.38;
   copa.castShadow = true;
   sombrero.add(copa);
+
+  // Hoja de mandarina verde en un solo lateral del sombrero (estilo pluma de Robin Hood)
+  const hojaSombrero = new THREE.Group();
+  const formaHoja = new THREE.Shape();
+  formaHoja.moveTo(0, 0);
+  formaHoja.quadraticCurveTo(0.18, 0.16, 0.14, 0.42);
+  formaHoja.quadraticCurveTo(0.08, 0.58, 0, 0.68);
+  formaHoja.quadraticCurveTo(-0.08, 0.58, -0.14, 0.42);
+  formaHoja.quadraticCurveTo(-0.18, 0.16, 0, 0);
+
+  const geomHoja = new THREE.ExtrudeGeometry(formaHoja, {
+    depth: 0.028,
+    bevelEnabled: true,
+    bevelThickness: 0.008,
+    bevelSize: 0.008,
+    bevelSegments: 2,
+    curveSegments: 10,
+  });
+  geomHoja.translate(0, 0, -0.014);
+
+  const matHojaSombrero = new THREE.MeshStandardMaterial({
+    color: 0x16a34a,
+    roughness: 0.42,
+    metalness: 0.05,
+    flatShading: true,
+  });
+  const matNervioHoja = new THREE.MeshStandardMaterial({
+    color: 0x4ade80,
+    roughness: 0.45,
+    metalness: 0.0,
+    flatShading: true,
+  });
+
+  const lamina = new THREE.Mesh(geomHoja, matHojaSombrero);
+  lamina.castShadow = true;
+  hojaSombrero.add(lamina);
+
+  // Nervadura central fina y pequeño tallo metido en la cinta celeste
+  const nervio = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.54, 0.048), matNervioHoja);
+  nervio.position.y = 0.29;
+  hojaSombrero.add(nervio);
+
+  const tallo = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.018, 0.022, 0.11, 5),
+    new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.55, flatShading: true })
+  );
+  tallo.position.y = -0.02;
+  hojaSombrero.add(tallo);
+
+  // Insertada en la cinta del lateral +Z para verse claramente tanto en juego como de frente
+  hojaSombrero.position.set(0.02, 0.12, 0.41);
+  hojaSombrero.rotation.set(0.52, 0.18, 0.34);
+  sombrero.add(hojaSombrero);
+
   modelo.add(sombrero);
 
   // Gafas redondas mirando hacia +X (orientadas al frente del personaje)

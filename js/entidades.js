@@ -275,7 +275,8 @@ function aplicarEfectoColision(entidad, jugador, estado, nivelConfig, onAviso) {
     case TIPOS_ENTIDAD.NOTA: {
       estado.puntos += CONFIG.reglas.puntosPorNota;
       audio.recogerNota(estado.puntos);
-      onAviso?.('+1', '#0369a1');
+      const colorNotaHex = `#${nivelConfig.coloresEscena.notaColor.toString(16).padStart(6, '0')}`;
+      onAviso?.('+1', colorNotaHex);
 
       if (
         estado.puntos % CONFIG.reglas.puntosParaRecuperarVida === 0 &&
@@ -394,10 +395,10 @@ function crearMaterialesCompartidos(nivelConfig) {
     }),
     notaColor: new THREE.MeshStandardMaterial({
       color: c.notaColor,
-      emissive: esOscuro ? 0x0284c7 : 0x000000,
-      emissiveIntensity: esOscuro ? 0.3 : 0,
-      roughness: 0.3,
-      metalness: 0.2,
+      emissive: c.notaColor,
+      emissiveIntensity: esOscuro ? 0.34 : 0.14,
+      roughness: 0.28,
+      metalness: 0.16,
       flatShading: true,
     }),
     cableOscuro: new THREE.MeshStandardMaterial({

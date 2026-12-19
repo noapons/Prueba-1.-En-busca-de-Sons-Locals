@@ -96,8 +96,8 @@ function cargarYArrancarNivel(indiceNivel) {
   entidadesCtrl = crearEntidadesNivel3D(escena3D.scene, nivelActual);
   hud.limpiarAvisos();
   estado.fase = FASES.JUGANDO;
+  hud.ocultarGuiaEnJuego();
   hud.actualizar(estado);
-  hud.mostrarGuiaEnJuego(nivelActual.consejoEnJuego);
   audio.iniciarMusicaNivel(nivelActual.tema);
 }
 
@@ -118,6 +118,7 @@ function reiniciarDesdeCero() {
   entidadesCtrl = crearEntidadesNivel3D(escena3D.scene, nivelActual);
   hud.limpiarAvisos();
   hud.ocultarGuiaEnJuego();
+  hud.ocultarAvisoVida();
   audio.detenerMusica();
   hud.actualizar(estado);
 }
@@ -214,6 +215,7 @@ function buclePrincipal() {
       estado.velocidadActual,
       obtenerNivelConfig(0).velocidadInicial
     );
+    const vidasAntes = estado.vidas;
     comprobarColisiones(
       entidadesCtrl.entidades,
       jugador,
@@ -226,21 +228,37 @@ function buclePrincipal() {
       distanciaAnterior
     );
 
+    if (
+      estado.vidas < vidasAntes &&
+      estado.vidas > 0 &&
+      !estado.avisoVidaMostrado
+    ) {
+      estado.avisoVidaMostrado = true;
+      hud.mostrarAvisoVida('¡Eh! Si recoges 10 notas recuperas 1 vida.');
+      audio.toqueRadio();
+    }
+
     if (estado.vidas <= 0) {
       estado.fase = FASES.DERROTA;
       jugador.tiempoParpadeoHerida = 0;
       jugador.modelo.visible = true;
       hud.ocultarGuiaEnJuego();
+      hud.ocultarAvisoVida();
       audio.detenerMusica();
       audio.derrota();
     } else if (estado.discos >= nivelActual.totalDiscos) {
       hud.ocultarGuiaEnJuego();
+      hud.ocultarAvisoVida();
       audio.detenerMusica();
       registrarNivelCompletado(estado);
       estado.fase = esUltimoNivel(estado.indiceNivel)
         ? FASES.VICTORIA_FINAL
         : FASES.VICTORIA_FASE;
-      audio.victoria();
+      if (estado.fase === FASES.VICTORIA_FINAL) {
+        audio.aplausos();
+      } else {
+        audio.victoria();
+      }
     }
 
     hud.actualizar(estado);

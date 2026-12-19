@@ -20,6 +20,7 @@ export function crearEstadoInicial() {
     velocidadActual: nivel.velocidadInicial,
     tiempoTranscurrido: 0,
     sonidoActivo: true,
+    avisoVidaMostrado: false,
     coleccionCompletada: [],
   };
 }
@@ -33,6 +34,7 @@ export function prepararNivel(estado, indiceNivel) {
   estado.distanciaRecorrida = 0;
   estado.velocidadActual = nivel.velocidadInicial;
   estado.tiempoTranscurrido = 0;
+  estado.avisoVidaMostrado = false;
 }
 
 export function reiniciarAventura(estado) {

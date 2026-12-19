@@ -6,12 +6,12 @@
     <title>En busca de Sons Locals — Aventura Musical 3D</title>
     <meta
       name="description"
-      content="Videojuego arcade 3D sobre música emergente de Castellón. Acompaña a Josep Il·lusió y al equipo de Sons Locals en 3 niveles: Sanspok, Andy Bby y Linòpia."
+      content="Videojuego arcade 3D sobre música emergente de Castellón. Acompaña a Josep Il·lusió y al equipo de Sons Locals en 4 niveles: Sanspok, marc, ANDY BBY y Linòpia."
     />
     <meta property="og:title" content="En busca de Sons Locals — Aventura Musical 3D" />
     <meta
       property="og:description"
-      content="Descubre la música emergente de Castellón con Josep Il·lusió a través de Odisea Funkypunk, Historias de verano y La garra del diablo."
+      content="Descubre la música emergente de Castellón con Josep Il·lusió a través de Odisea Funkypunk, AURA, Historias de verano y La garra del diablo."
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -36,9 +36,16 @@
     <div class="aplicacion tema-alicia" id="aplicacion">
       <header class="barra-superior" aria-label="Información de partida">
         <div class="marca">
+          <span class="sons-logo-marco sons-logo-hud">
+            <img
+              src="assets/aistudio/Logo_814678e7.png"
+              alt="Sons Locals"
+              class="sons-logo-img"
+            />
+          </span>
           <span class="marca-titulo">En busca de Sons Locals</span>
           <span class="marca-separador" aria-hidden="true">·</span>
-          <span class="marca-nivel" id="hud-nivel-titulo">Fase 1/3: Odisea Funkypunk — Sanspok</span>
+          <span class="marca-nivel" id="hud-nivel-titulo">Fase 1/4: Odisea Funkypunk — Sanspok</span>
         </div>
 
         <div class="marcadores" aria-live="polite">
@@ -93,24 +100,31 @@
 
           <div class="capa-avisos" id="capa-avisos" aria-hidden="true"></div>
 
-          <!-- Bocadillo no intrusivo de Equipo Sons Locals durante el arranque de cada fase -->
-          <aside class="guia-en-juego" id="guia-en-juego" hidden aria-live="polite">
+          <!-- Micro-bocadillo recordatorio al perder una vida (no bloquea el juego) -->
+          <aside
+            class="micro-bocadillo-vida"
+            id="micro-bocadillo-vida"
+            hidden
+            aria-live="polite"
+          >
+            <div class="micro-bocadillo-burbuja">
+              <strong class="micro-bocadillo-autor">Equipo Sons Locals</strong>
+              <span id="micro-bocadillo-vida-texto">
+                ¡Eh! Si recoges 10 notas recuperas 1 vida.
+              </span>
+            </div>
             <img
               src="src/assets/images/equipo_sons_locals_radio_1797356375913.jpg"
-              alt="Equipo Sons Locals en el estudio de radio con micrófonos y auriculares"
-              class="guia-avatar-mini"
-              width="80"
-              height="60"
+              alt=""
+              class="micro-bocadillo-avatar"
+              width="58"
+              height="44"
               referrerpolicy="no-referrer"
               onerror="this.onerror=null;this.src='assets/equipo-sons-locals.svg';"
             />
-            <div class="guia-bocadillo-mini">
-              <strong class="guia-autor">Equipo Sons Locals:</strong>
-              <span id="guia-texto-en-juego"></span>
-            </div>
           </aside>
 
-          <!-- Pantalla de inicio: Tutorial en 2 pasos (1. Bienvenida · 2. Controles visuales) -->
+          <!-- Pantalla de inicio: Tutorial en 2 pasos dentro de bocadillo 3D semitransparente -->
           <section
             class="pantalla-superpuesta pantalla-tutorial"
             id="pantalla-inicio"
@@ -118,144 +132,170 @@
             aria-modal="true"
             aria-labelledby="titulo-inicio"
           >
-            <div class="tarjeta-modal tarjeta-amplia tarjeta-tutorial">
-              <!-- Paso 1: Bienvenida y presentación del nivel -->
-              <div id="tutorial-paso-1">
-                <p class="sobretitulo" id="inicio-sobretitulo">Fase 1 de 3 · Vila-real · Sanspok</p>
-                <h1 class="titulo-principal" id="titulo-inicio">Odisea Funkypunk</h1>
-
-                <div class="pnj-bloque pnj-bloque-radio">
+            <div class="tutorial-escena-dialogo">
+              <div class="tutorial-personajes-ancla">
+                <img
+                  src="src/assets/images/equipo_sons_locals_radio_1797356375913.jpg"
+                  alt="Las tres presentadoras de Sons Locals en su programa de radio con auriculares, micrófonos y notas musicales"
+                  class="pnj-ilustracion pnj-ilustracion-tutorial"
+                  width="244"
+                  height="183"
+                  referrerpolicy="no-referrer"
+                  onerror="this.onerror=null;this.src='assets/equipo-sons-locals.svg';"
+                />
+                <span class="sons-logo-marco sons-logo-tutorial">
                   <img
-                    src="src/assets/images/equipo_sons_locals_radio_1797356375913.jpg"
-                    alt="Las tres presentadoras de Sons Locals en su programa de radio con auriculares, micrófonos y notas musicales"
-                    class="pnj-ilustracion pnj-ilustracion-tutorial"
-                    width="236"
-                    height="177"
-                    referrerpolicy="no-referrer"
-                    onerror="this.onerror=null;this.src='assets/equipo-sons-locals.svg';"
+                    src="assets/aistudio/Logo_814678e7.png"
+                    alt="Sons Locals"
+                    class="sons-logo-img"
                   />
-                  <div class="pnj-bocadillo">
-                    <p class="pnj-etiqueta">Equipo Sons Locals · En antena</p>
-                    <p class="pnj-texto" id="inicio-bocadillo">
-                      ¡Hola! Somos el equipo de Sons Locals. Empezamos en Vila-real con Sanspok y su álbum «Odisea Funkypunk». El pentagrama no termina hasta que consigas los 8 discos.
-                    </p>
-                  </div>
-                </div>
-
-                <div class="acciones-tutorial">
-                  <span class="paso-indicador">Paso 1 de 2 · Bienvenida</span>
-                  <button type="button" class="boton-primario" id="btn-tutorial-continuar">
-                    Continuar
-                  </button>
-                </div>
+                </span>
               </div>
 
-              <!-- Paso 2: Tutorial visual de controles con los elementos reales del juego -->
-              <div id="tutorial-paso-2" hidden>
-                <p class="sobretitulo" id="tutorial-controles-subtitulo">Paso 2 de 2 · Cómo jugar</p>
-                <h2 class="titulo-principal">Controles</h2>
+              <div class="bocadillo-tutorial-3d">
+                <!-- Cola 3D cartoon horizontal (escritorio) apuntando hacia las presentadoras -->
+                <svg
+                  class="bocadillo-cola-3d bocadillo-cola-desktop"
+                  viewBox="0 0 42 50"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <!-- Sombra sólida 3D azul cielo oficial inferior de la cola -->
+                  <path
+                    d="M42 12 L7 29 Q2 32 7 35 L42 48 Z"
+                    fill="#38b6ff"
+                  />
+                  <!-- Cuerpo amarillo oficial suave de la cola fusionado hacia dentro del bocadillo -->
+                  <path
+                    d="M42 6 L7 22 Q2 25 7 28 L42 41 Z"
+                    fill="rgba(255, 219, 73, 0.92)"
+                  />
+                  <!-- Contorno azul cielo intenso (abierto a la derecha) -->
+                  <path
+                    d="M36 6 L7 22 Q2 25 7 28 L36 41"
+                    fill="none"
+                    stroke="#0d8bd9"
+                    stroke-width="4"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                  <!-- Brillo interior clay superior -->
+                  <path
+                    d="M37 11 L12 24"
+                    fill="none"
+                    stroke="rgba(255, 255, 255, 0.62)"
+                    stroke-width="3"
+                    stroke-linecap="round"
+                  />
+                </svg>
 
-                <div class="tutorial-iconos-grid" aria-label="Controles y elementos del juego">
-                  <!-- Tarjeta 1: Subir y bajar de línea en el pentagrama -->
-                  <div class="tutorial-icono-card">
-                    <div class="tutorial-escena-mini">
-                      <div class="teclas-grupo" aria-hidden="true">
-                        <kbd class="tecla-visual">↑</kbd>
-                        <kbd class="tecla-visual">↓</kbd>
-                        <span class="icono-deslizar" title="Deslizar">↕</span>
+                <!-- Cola 3D cartoon vertical (móvil) apuntando hacia arriba a las presentadoras -->
+                <svg
+                  class="bocadillo-cola-3d bocadillo-cola-mobile"
+                  viewBox="0 0 48 38"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path
+                    d="M7 38 L22 7 Q24 2 26 7 L41 38 Z"
+                    fill="rgba(255, 224, 92, 0.92)"
+                  />
+                  <path
+                    d="M7 31 L22 7 Q24 2 26 7 L41 31"
+                    fill="none"
+                    stroke="#0d8bd9"
+                    stroke-width="4"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                  <path
+                    d="M14 29 L23.5 11.5"
+                    fill="none"
+                    stroke="rgba(255, 255, 255, 0.62)"
+                    stroke-width="2.6"
+                    stroke-linecap="round"
+                  />
+                </svg>
+
+                <!-- Bienvenida y presentación del nivel -->
+                <div id="tutorial-paso-1" class="bocadillo-contenido">
+                  <p class="sobretitulo" id="inicio-sobretitulo">Fase 1 de 4 · Vila-real · Sanspok</p>
+                  <h1 class="titulo-principal" id="titulo-inicio">Odisea Funkypunk</h1>
+
+                  <p class="bocadillo-frase-principal" id="inicio-bocadillo">
+                    Empieza la aventura en Vila-real para conocer a Sanspok y su universo de Odisea Funkypunk. Ayuda a Josep Il·lusió a recoger sus ocho canciones para completar el àlbum.
+                  </p>
+
+                  <div class="acciones-tutorial acciones-tutorial-continuar">
+                    <button type="button" class="boton-primario" id="btn-tutorial-continuar">
+                      Continuar
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Las 3 ideas clave con voz cercana y apoyo visual -->
+                <div id="tutorial-paso-2" class="bocadillo-contenido" hidden>
+                  <div class="tutorial-claves-lista" aria-label="Cómo jugar en 3 pasos">
+                    <!-- 1. Objetivo -->
+                    <div class="tutorial-clave-fila">
+                      <div class="tutorial-clave-visual">
+                        <img
+                          src="assets/disco-sanspok.svg"
+                          alt=""
+                          class="icono-juego-img"
+                          width="38"
+                          height="38"
+                        />
+                        <span class="valor-icono-meta" id="tutorial-meta-discos">8/8</span>
                       </div>
-                      <span class="flecha-accion" aria-hidden="true">→</span>
-                      <svg class="icono-juego-svg icono-pentagrama" viewBox="0 0 96 58" aria-hidden="true">
-                        <rect x="2" y="4" width="92" height="50" rx="6" fill="#ffffff" stroke="#0057b8" stroke-width="2" />
-                        <line x1="8" y1="13" x2="88" y2="13" stroke="#1d4ed8" stroke-width="1.6" />
-                        <line x1="8" y1="21" x2="88" y2="21" stroke="#1d4ed8" stroke-width="1.6" />
-                        <line x1="8" y1="29" x2="88" y2="29" stroke="#0099ff" stroke-width="2.6" />
-                        <line x1="8" y1="37" x2="88" y2="37" stroke="#1d4ed8" stroke-width="1.6" />
-                        <line x1="8" y1="45" x2="88" y2="45" stroke="#1d4ed8" stroke-width="1.6" />
-                        <!-- Josep Il·lusió (mandarina con sombrero, gafas, bigote y bastón) -->
-                        <g transform="translate(36, 29)">
-                          <circle cx="0" cy="0" r="8" fill="#f97316" stroke="#102a43" stroke-width="1.6" />
-                          <rect x="-7" y="-12" width="14" height="2.4" rx="1" fill="#102a43" />
-                          <rect x="-4.5" y="-19" width="9" height="7" rx="1" fill="#102a43" />
-                          <rect x="-4.5" y="-14" width="9" height="2" fill="#38bdf8" />
-                          <circle cx="2" cy="-1.5" r="2.3" fill="#ffffff" stroke="#102a43" stroke-width="1.2" />
-                          <circle cx="6.2" cy="-1.5" r="2.3" fill="#ffffff" stroke="#102a43" stroke-width="1.2" />
-                          <path d="M1 3 Q5 1 8 3" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" />
-                          <line x1="-2" y1="4" x2="5" y2="13" stroke="#78350f" stroke-width="2" stroke-linecap="round" />
-                        </g>
-                        <!-- Flechas de cambio de línea -->
-                        <path d="M68 15 L73 9 L78 15 M73 10 V24" fill="none" stroke="#ff6b00" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
-                        <path d="M68 43 L73 49 L78 43 M73 48 V34" fill="none" stroke="#ff6b00" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
-                      </svg>
+                      <p class="tutorial-clave-texto">
+                        <strong>Objetivo:</strong> Caza todas las canciones de
+                        <span id="tutorial-artista-nombre">Sanspok</span>
+                      </p>
                     </div>
-                    <strong class="tutorial-etiqueta-corta">↑ / ↓ · Deslizar</strong>
-                  </div>
 
-                  <!-- Tarjeta 2: Discos de canción (Meta) -->
-                  <div class="tutorial-icono-card">
-                    <div class="tutorial-escena-mini">
-                      <img src="assets/disco-sanspok.svg" alt="Disco coleccionable" class="icono-juego-img" width="44" height="44" />
-                      <span class="flecha-accion" aria-hidden="true">→</span>
-                      <span class="valor-icono-meta" id="tutorial-meta-discos">8/8</span>
+                    <!-- 2. Controles -->
+                    <div class="tutorial-clave-fila">
+                      <div class="tutorial-clave-visual">
+                        <div class="teclas-grupo" aria-hidden="true">
+                          <kbd class="tecla-visual">↑</kbd>
+                          <kbd class="tecla-visual">↓</kbd>
+                          <span class="icono-deslizar" title="Deslizar">↕</span>
+                        </div>
+                      </div>
+                      <p class="tutorial-clave-texto">
+                        <strong>Controles:</strong> «Sube y baja deslizando el dedo o con las flechas del teclado.»
+                      </p>
                     </div>
-                    <strong class="tutorial-etiqueta-corta">Meta: discos</strong>
-                  </div>
 
-                  <!-- Tarjeta 3: Notas musicales = +1 punto y +1 vida cada 10 -->
-                  <div class="tutorial-icono-card">
-                    <div class="tutorial-escena-mini">
-                      <svg class="icono-juego-svg icono-nota" viewBox="0 0 42 44" aria-hidden="true">
-                        <ellipse cx="14" cy="33" rx="8.5" ry="6.2" transform="rotate(-18 14 33)" fill="#0369a1" stroke="#000000" stroke-width="1.6" />
-                        <line x1="21" y1="31" x2="21" y2="7" stroke="#0369a1" stroke-width="3.6" stroke-linecap="round" />
-                        <path d="M21 8 Q34 12 31 22" fill="none" stroke="#0284c7" stroke-width="3.8" stroke-linecap="round" />
-                      </svg>
-                      <span class="valor-icono">+1</span>
-                      <span class="separador-icono" aria-hidden="true">·</span>
-                      <span class="valor-icono">×10 =</span>
-                      <svg class="icono-juego-svg icono-corazon" viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="#e11d48" stroke="#000000" stroke-width="1.3" />
-                      </svg>
-                    </div>
-                    <strong class="tutorial-etiqueta-corta">Notas = +1 vida (×10)</strong>
-                  </div>
-
-                  <!-- Tarjeta 4: Obstáculos a evitar -->
-                  <div class="tutorial-icono-card tutorial-icono-peligro">
-                    <div class="tutorial-obstaculos-pares">
-                      <div class="par-obstaculo">
-                        <!-- Cable roto (igual que en el juego) -->
+                    <!-- 3. Peligros -->
+                    <div class="tutorial-clave-fila tutorial-clave-peligro">
+                      <div class="tutorial-clave-visual">
                         <svg class="icono-juego-svg icono-obstaculo" viewBox="0 0 54 32" aria-hidden="true">
                           <rect x="2" y="11" width="18" height="7" rx="3" transform="rotate(-8 11 14)" fill="#1e293b" stroke="#000000" stroke-width="1.4" />
                           <rect x="34" y="14" width="18" height="7" rx="3" transform="rotate(8 43 17)" fill="#1e293b" stroke="#000000" stroke-width="1.4" />
                           <polygon points="27,4 22,15 27,15 24,27 33,14 28,14" fill="#facc15" stroke="#dc2626" stroke-width="1.5" />
                         </svg>
-                        <span class="valor-icono-peligro">−1</span>
-                        <svg class="icono-juego-svg icono-corazon-mini" viewBox="0 0 24 24" aria-hidden="true">
-                          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="#e11d48" stroke="#000000" stroke-width="1.3" />
-                        </svg>
-                      </div>
-                      <div class="par-obstaculo">
-                        <!-- Vinilo roto (igual que en el juego) -->
-                        <svg class="icono-juego-svg icono-obstaculo" viewBox="0 0 42 36" aria-hidden="true">
+                        <svg class="icono-juego-svg icono-obstaculo-vinilo" viewBox="0 0 42 36" aria-hidden="true">
                           <path d="M19 5 A13 13 0 0 0 19 31 Z" transform="translate(-2,-1) rotate(-8 15 18)" fill="#1f2937" stroke="#000000" stroke-width="1.4" />
                           <path d="M23 5 A13 13 0 0 1 23 31 Z" transform="translate(2,1) rotate(8 27 18)" fill="#1f2937" stroke="#000000" stroke-width="1.4" />
                           <line x1="25" y1="4" x2="16" y2="32" stroke="#dc2626" stroke-width="3.2" stroke-linecap="round" />
                         </svg>
-                        <span class="valor-icono-peligro">−1</span>
-                        <img src="assets/disco-sanspok.svg" alt="" class="icono-disco-mini" width="24" height="24" />
                       </div>
+                      <p class="tutorial-clave-texto">
+                        <strong>Peligros:</strong> «¡Esquiva los cables rotos y los vinilos rotos!»
+                      </p>
                     </div>
-                    <strong class="tutorial-etiqueta-corta">Evitar obstáculos</strong>
                   </div>
-                </div>
 
-                <div class="acciones-tutorial">
-                  <button type="button" class="boton-secundario boton-tutorial-atras" id="btn-tutorial-atras">
-                    Atrás
-                  </button>
-                  <button type="button" class="boton-primario" id="btn-jugar">
-                    Empezar Fase 1
-                  </button>
+                  <div class="acciones-tutorial">
+                    <button type="button" class="boton-secundario boton-tutorial-atras" id="btn-tutorial-atras">
+                      Atrás
+                    </button>
+                    <button type="button" class="boton-primario" id="btn-jugar">
+                      Empezar Fase 1
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -263,14 +303,23 @@
 
           <!-- Pantalla de victoria de fase y transición al siguiente artista -->
           <section
-            class="pantalla-superpuesta"
+            class="pantalla-superpuesta pantalla-sons"
             id="pantalla-victoria-fase"
             role="dialog"
             aria-modal="true"
             aria-labelledby="titulo-victoria-fase"
             hidden
           >
-            <div class="tarjeta-modal tarjeta-amplia">
+            <div class="tarjeta-modal tarjeta-amplia tarjeta-sons-3d">
+              <div class="sons-logo-cabecera">
+                <span class="sons-logo-marco sons-logo-modal">
+                  <img
+                    src="assets/aistudio/Logo_814678e7.png"
+                    alt="Sons Locals"
+                    class="sons-logo-img"
+                  />
+                </span>
+              </div>
               <p class="sobretitulo" id="victoria-fase-sobretitulo">Fase 1 completada · Sanspok</p>
               <h2 class="titulo-principal" id="titulo-victoria-fase">¡Álbum conseguido!</h2>
 
@@ -304,57 +353,293 @@
             </div>
           </section>
 
-          <!-- Pantalla final con toda la colección musical conseguida -->
+          <!-- Secuencia final de 3 pantallas al completar los 4 discos -->
           <section
-            class="pantalla-superpuesta"
+            class="pantalla-superpuesta pantalla-sons pantalla-final-secuencia"
             id="pantalla-victoria-final"
             role="dialog"
             aria-modal="true"
             aria-labelledby="titulo-victoria-final"
             hidden
           >
-            <div class="tarjeta-modal tarjeta-amplia">
-              <p class="sobretitulo">Aventura completada · Castellón</p>
-              <h2 class="titulo-principal" id="titulo-victoria-final">¡Colección Sons Locals completa!</h2>
-
-              <div class="pnj-bloque">
+            <!-- Pantalla 1: Felicitación del equipo de Sons Locals -->
+            <div id="final-paso-1" class="tutorial-escena-dialogo final-paso-panel">
+              <div class="tutorial-personajes-ancla">
                 <img
                   src="src/assets/images/equipo_sons_locals_radio_1797356375913.jpg"
-                  alt="Equipo Sons Locals celebrando la colección completa"
-                  class="pnj-ilustracion"
-                  width="160"
-                  height="120"
+                  alt="Las tres presentadoras de Sons Locals felicitando a Josep Il·lusió desde su programa de radio"
+                  class="pnj-ilustracion pnj-ilustracion-tutorial"
+                  width="244"
+                  height="183"
                   referrerpolicy="no-referrer"
                   onerror="this.onerror=null;this.src='assets/equipo-sons-locals.svg';"
                 />
-                <div class="pnj-bocadillo">
+                <span class="sons-logo-marco sons-logo-tutorial">
+                  <img
+                    src="assets/aistudio/Logo_814678e7.png"
+                    alt="Sons Locals"
+                    class="sons-logo-img"
+                  />
+                </span>
+              </div>
+
+              <div class="bocadillo-tutorial-3d final-bocadillo-felicitacion">
+                <svg
+                  class="bocadillo-cola-3d bocadillo-cola-desktop"
+                  viewBox="0 0 42 50"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path d="M42 12 L7 29 Q2 32 7 35 L42 48 Z" fill="#38b6ff" />
+                  <path d="M42 6 L7 22 Q2 25 7 28 L42 41 Z" fill="rgba(255, 219, 73, 0.92)" />
+                  <path
+                    d="M36 6 L7 22 Q2 25 7 28 L36 41"
+                    fill="none"
+                    stroke="#0d8bd9"
+                    stroke-width="4"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                  <path
+                    d="M37 11 L12 24"
+                    fill="none"
+                    stroke="rgba(255, 255, 255, 0.62)"
+                    stroke-width="3"
+                    stroke-linecap="round"
+                  />
+                </svg>
+
+                <svg
+                  class="bocadillo-cola-3d bocadillo-cola-mobile"
+                  viewBox="0 0 48 38"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path d="M7 38 L22 7 Q24 2 26 7 L41 38 Z" fill="rgba(255, 224, 92, 0.92)" />
+                  <path
+                    d="M7 31 L22 7 Q24 2 26 7 L41 31"
+                    fill="none"
+                    stroke="#0d8bd9"
+                    stroke-width="4"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                  <path
+                    d="M14 29 L23.5 11.5"
+                    fill="none"
+                    stroke="rgba(255, 255, 255, 0.62)"
+                    stroke-width="2.6"
+                    stroke-linecap="round"
+                  />
+                </svg>
+
+                <p class="sobretitulo">4 de 4 discos conseguidos · Equipo Sons Locals</p>
+                <h2 class="titulo-principal" id="titulo-victoria-final">¡Enhorabuena!</h2>
+                <p class="bocadillo-frase-principal final-cita-equipo">
+                  «¡Enhorabuena, Josep Il·lusió! Has conseguido los 4 discos de Sanspok, marc, ANDY BBY y Linòpia para dar voz a la escena musical de Castellón.»
+                </p>
+
+                <div class="final-barra-acciones final-barra-acciones-solo-sig">
+                  <div class="final-progreso-puntos" role="tablist" aria-label="Pantallas finales">
+                    <button type="button" class="final-punto activo" data-final-ir="1" aria-label="Ir a felicitación" aria-selected="true"></button>
+                    <button type="button" class="final-punto" data-final-ir="2" aria-label="Ir a resumen de discos" aria-selected="false"></button>
+                    <button type="button" class="final-punto" data-final-ir="3" aria-label="Ir a despedida y redes" aria-selected="false"></button>
+                  </div>
+                  <button type="button" class="boton-primario" id="btn-final-1-siguiente">
+                    Siguiente →
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Pantalla 2: Josep Il·lusió feliz con los 4 discos y resumen de canciones -->
+            <div id="final-paso-2" class="tarjeta-modal tarjeta-sons-3d tarjeta-final-resumen final-paso-panel" hidden>
+              <div class="sons-logo-cabecera final-logo-compacto">
+                <span class="sons-logo-marco sons-logo-modal">
+                  <img
+                    src="assets/aistudio/Logo_814678e7.png"
+                    alt="Sons Locals"
+                    class="sons-logo-img"
+                  />
+                </span>
+              </div>
+              <p class="sobretitulo">Colección completa de Castellón</p>
+              <h2 class="titulo-principal final-titulo-compacto">Los 4 discos y sus canciones</h2>
+
+              <div class="final-resumen-grid">
+                <figure class="final-josep-marco">
+                  <div
+                    class="josep-celebracion-escena"
+                    id="josep-celebracion-escena"
+                    role="img"
+                    aria-label="Animación 3D de Josep Il·lusió bailando y saltando de celebración con los 4 discos, 2 a cada lado"
+                  ></div>
+                </figure>
+
+                <div class="final-tracklists" id="final-tracklists"></div>
+              </div>
+
+              <nav class="final-spotify-panel" aria-label="Escuchar discos completos en Spotify">
+                <span class="final-spotify-titulo">
+                  <svg class="final-spotify-titulo-icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <circle cx="12" cy="12" r="10" fill="#1db954" stroke="#0d8bd9" stroke-width="1.5" />
+                    <path d="M7.3 9.7c3.1-0.9 6.6-0.7 9.4 0.8" fill="none" stroke="#000000" stroke-width="1.9" stroke-linecap="round" />
+                    <path d="M8.1 12.6c2.6-0.7 5.5-0.5 7.9 0.7" fill="none" stroke="#000000" stroke-width="1.7" stroke-linecap="round" />
+                    <path d="M8.9 15.3c2.1-0.5 4.3-0.3 6.2 0.6" fill="none" stroke="#000000" stroke-width="1.5" stroke-linecap="round" />
+                  </svg>
+                  Spotify
+                </span>
+                <div class="final-spotify-grid" id="final-spotify-links"></div>
+              </nav>
+
+              <div class="final-barra-acciones">
+                <button type="button" class="boton-secundario boton-tutorial-atras" id="btn-final-2-atras">
+                  ← Atrás
+                </button>
+                <div class="final-progreso-puntos" role="tablist" aria-label="Pantallas finales">
+                  <button type="button" class="final-punto" data-final-ir="1" aria-label="Ir a felicitación" aria-selected="false"></button>
+                  <button type="button" class="final-punto activo" data-final-ir="2" aria-label="Ir a resumen de discos" aria-selected="true"></button>
+                  <button type="button" class="final-punto" data-final-ir="3" aria-label="Ir a despedida y redes" aria-selected="false"></button>
+                </div>
+                <button type="button" class="boton-primario" id="btn-final-2-siguiente">
+                  Siguiente →
+                </button>
+              </div>
+            </div>
+
+            <!-- Pantalla 3: Agradecimiento final y redes sociales de Sons Locals -->
+            <div id="final-paso-3" class="tarjeta-modal tarjeta-sons-3d tarjeta-final-despedida final-paso-panel" hidden>
+              <div class="sons-logo-cabecera">
+                <span class="sons-logo-marco sons-logo-modal">
+                  <img
+                    src="assets/aistudio/Logo_814678e7.png"
+                    alt="Sons Locals"
+                    class="sons-logo-img"
+                  />
+                </span>
+              </div>
+              <p class="sobretitulo">Gracias por darles voz · Castellón</p>
+              <h2 class="titulo-principal">¡Visca la música emergent a Castelló!</h2>
+
+              <div class="pnj-bloque final-despedida-bloque">
+                <img
+                  src="src/assets/images/equipo_sons_locals_radio_1797356375913.jpg"
+                  alt="Las tres integrantes de Sons Locals despidiéndose desde el estudio"
+                  class="pnj-ilustracion final-equipo-mini"
+                  width="180"
+                  height="135"
+                  referrerpolicy="no-referrer"
+                  onerror="this.onerror=null;this.src='assets/equipo-sons-locals.svg';"
+                />
+                <div class="pnj-bocadillo final-despedida-bocadillo">
                   <p class="pnj-etiqueta">Equipo Sons Locals</p>
-                  <p class="pnj-texto">
-                    ¡Enhorabuena! Josep Il·lusió ha reunido las 19 canciones de Sanspok, Andy Bby y Linòpia para dar voz a la escena musical de Castellón.
+                  <p class="pnj-texto final-despedida-texto">
+                    Muchas gracias por interesarte por la escena musical de Castellón. ¡Visca la música emergent a Castelló! Para más información, síguenos en nuestras redes sociales:
                   </p>
                 </div>
               </div>
 
-              <div class="coleccion-lista" id="coleccion-final-lista"></div>
+              <div class="redes-sociales-fila" aria-label="Redes sociales de Sons Locals">
+                <a
+                  href="https://open.spotify.com/show/6Wsaz2VaCJT4rGanDlP9j0"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="red-social-chip red-spotify"
+                  aria-label="Abrir Sons Locals en Spotify (pestaña nueva)"
+                >
+                  <svg class="red-social-icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <circle cx="12" cy="12" r="10" fill="#1db954" stroke="#0d8bd9" stroke-width="1.5" />
+                    <path d="M7.3 9.7c3.1-0.9 6.6-0.7 9.4 0.8" fill="none" stroke="#000000" stroke-width="1.9" stroke-linecap="round" />
+                    <path d="M8.1 12.6c2.6-0.7 5.5-0.5 7.9 0.7" fill="none" stroke="#000000" stroke-width="1.7" stroke-linecap="round" />
+                    <path d="M8.9 15.3c2.1-0.5 4.3-0.3 6.2 0.6" fill="none" stroke="#000000" stroke-width="1.5" stroke-linecap="round" />
+                  </svg>
+                  <span class="red-social-nombre">Spotify</span>
+                  <span class="red-social-flecha" aria-hidden="true">↗</span>
+                </a>
 
-              <button type="button" class="boton-primario" id="btn-reiniciar-todo">
-                Jugar de nuevo desde la Fase 1
-              </button>
+                <a
+                  href="https://www.instagram.com/sonslocals/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="red-social-chip red-instagram"
+                  aria-label="Abrir Sons Locals en Instagram (pestaña nueva)"
+                >
+                  <svg class="red-social-icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <rect x="3" y="3" width="18" height="18" rx="5.5" fill="#ff5ca8" stroke="#0d8bd9" stroke-width="1.5" />
+                    <circle cx="12" cy="12" r="4" fill="none" stroke="#000000" stroke-width="1.9" />
+                    <circle cx="17.2" cy="6.8" r="1.3" fill="#000000" />
+                  </svg>
+                  <span class="red-social-nombre">Instagram</span>
+                  <span class="red-social-flecha" aria-hidden="true">↗</span>
+                </a>
+
+                <a
+                  href="https://www.tiktok.com/@sonslocals?lang=es"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="red-social-chip red-tiktok"
+                  aria-label="Abrir Sons Locals en TikTok (pestaña nueva)"
+                >
+                  <svg class="red-social-icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <rect x="3" y="3" width="18" height="18" rx="5.5" fill="#38b6ff" stroke="#0d8bd9" stroke-width="1.5" />
+                    <path
+                      d="M14.2 6.5v7.6a3.1 3.1 0 1 1-2.6-3.05"
+                      fill="none"
+                      stroke="#000000"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                    <path
+                      d="M14.2 7.2c.6 1.8 1.9 2.9 3.6 3.1"
+                      fill="none"
+                      stroke="#000000"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                  <span class="red-social-nombre">TikTok</span>
+                  <span class="red-social-flecha" aria-hidden="true">↗</span>
+                </a>
+              </div>
+
+              <div class="final-barra-acciones">
+                <button type="button" class="boton-secundario boton-tutorial-atras" id="btn-final-3-atras">
+                  ← Atrás
+                </button>
+                <div class="final-progreso-puntos" role="tablist" aria-label="Pantallas finales">
+                  <button type="button" class="final-punto" data-final-ir="1" aria-label="Ir a felicitación" aria-selected="false"></button>
+                  <button type="button" class="final-punto" data-final-ir="2" aria-label="Ir a resumen de discos" aria-selected="false"></button>
+                  <button type="button" class="final-punto activo" data-final-ir="3" aria-label="Ir a despedida y redes" aria-selected="true"></button>
+                </div>
+                <button type="button" class="boton-primario" id="btn-reiniciar-todo">
+                  Jugar de nuevo desde la Fase 1
+                </button>
+              </div>
             </div>
           </section>
 
           <!-- Pantalla de derrota -->
           <section
-            class="pantalla-superpuesta pantalla-derrota-sons"
+            class="pantalla-superpuesta pantalla-sons pantalla-derrota-sons"
             id="pantalla-derrota"
             role="dialog"
             aria-modal="true"
             aria-labelledby="titulo-derrota"
             hidden
           >
-            <div class="tarjeta-modal tarjeta-amplia tarjeta-derrota">
-              <p class="sobretitulo">Fin de la emisión · Sin vidas</p>
-              <h2 class="titulo-principal" id="titulo-derrota">¡Vaya, se cortó la canción!</h2>
+            <div class="tarjeta-modal tarjeta-amplia tarjeta-sons-3d tarjeta-derrota">
+              <div class="sons-logo-cabecera">
+                <span class="sons-logo-marco sons-logo-modal">
+                  <img
+                    src="assets/aistudio/Logo_814678e7.png"
+                    alt="Sons Locals"
+                    class="sons-logo-img"
+                  />
+                </span>
+              </div>
+              <p class="sobretitulo">Sin vidas</p>
+              <h2 class="titulo-principal" id="titulo-derrota">¡Vaya, se cortó la conexión!</h2>
 
               <div class="pnj-bloque pnj-bloque-radio">
                 <img
@@ -369,7 +654,7 @@
                 <div class="pnj-bocadillo">
                   <p class="pnj-etiqueta">Equipo Sons Locals · En directo</p>
                   <p class="pnj-texto">
-                    ¡Qué pena! Josep Il·lusió se ha quedado sin vidas antes de completar el álbum, pero el estudio sigue encendido para volver a intentarlo.
+                    Josep Il·lusió se ha quedado sin vidas antes de completar el álbum, pero el estudio sigue encendido para volver a intentarlo.
                   </p>
                 </div>
               </div>

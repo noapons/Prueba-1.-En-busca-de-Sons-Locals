@@ -24,6 +24,24 @@ const PALETAS_VISUALES = {
     pentagramaActivo: 0x0099ff,
     compas: 0x38bdf8,
   },
+  aura: {
+    cieloFondo: 0xb91c1c,
+    niebla: 0x991b1b,
+    nieblaCerca: 40,
+    nieblaLejos: 102,
+    luzHemiCielo: 0xfff5f5,
+    luzHemiSuelo: 0x7f1d1d,
+    luzHemiIntensidad: 1.25,
+    luzPrincipal: 0xfff8f6,
+    luzPrincipalIntensidad: 1.6,
+    luzContra: 0xfca5a5,
+    luzContraIntensidad: 0.72,
+    pentagramaBanda: 0xfff8f6,
+    pentagramaOpacidad: 0.78,
+    pentagramaLinea: 0x18181b,
+    pentagramaActivo: 0xdc2626,
+    compas: 0xef4444,
+  },
   verano: {
     cieloFondo: 0x26d0f5,
     niebla: 0x7be9ff,
@@ -74,6 +92,17 @@ const PATRONES_TEMA = {
     { tipo: 'sombrero', x: 84, y: 7.4, z: -10.0, escala: 2.4 },
     { tipo: 'tetera', x: 95, y: -7.2, z: -9.2, escala: 2.45 },
     { tipo: 'lemaAlicia', x: 103, y: 7.5, z: -10.2, escala: 2.1 },
+  ],
+  aura: [
+    { tipo: 'guitarraSilla', x: 8, y: -6.9, z: -9.6, escala: 2.55 },
+    { tipo: 'bocadilloPensamiento', x: 20, y: 7.4, z: -9.8, escala: 2.4 },
+    { tipo: 'ninoCera', x: 32, y: -6.9, z: -9.5, escala: 2.55 },
+    { tipo: 'bucleTemporal', x: 44, y: 7.4, z: -9.6, escala: 2.45 },
+    { tipo: 'tornadoCera', x: 56, y: -7.0, z: -10.0, escala: 2.6 },
+    { tipo: 'notaCera', x: 68, y: 7.5, z: -9.4, escala: 2.35 },
+    { tipo: 'fotoRecuerdo', x: 80, y: -7.1, z: -9.4, escala: 2.45 },
+    { tipo: 'notaCera', x: 92, y: -7.2, z: -9.2, escala: 2.3 },
+    { tipo: 'bucleTemporal', x: 103, y: 7.4, z: -9.8, escala: 2.35 },
   ],
   verano: [
     { tipo: 'sombrilla', x: 8, y: -6.9, z: -9.6, escala: 2.7 },
@@ -195,8 +224,6 @@ export function crearEscena3D(renderer, isSoftwareGl, nivelInicial) {
       for (const riel of grupoPentagrama.rieles) {
         riel.position.x = centroVentana;
       }
-      grupoPentagrama.resaltadorLinea.position.y = obtenerYLinea(lineaActivaJugador);
-      grupoPentagrama.resaltadorLinea.position.x = distanciaRecorrida;
 
       const sep = CONFIG.escenario.separacionCompas;
       const baseCompas = Math.floor((distanciaRecorrida - 24) / sep) * sep;
@@ -282,20 +309,6 @@ function crearPentagramaInfinito3D(paleta) {
     rieles.push(riel);
   }
 
-  const resaltadorGeo = new THREE.CylinderGeometry(0.095, 0.095, 22, 10);
-  resaltadorGeo.rotateZ(Math.PI / 2);
-  const resaltadorMat = new THREE.MeshStandardMaterial({
-    color: paleta.pentagramaActivo,
-    emissive: paleta.pentagramaActivo,
-    emissiveIntensity: 0.55,
-    roughness: 0.25,
-    transparent: true,
-    opacity: 0.72,
-  });
-  const resaltadorLinea = new THREE.Mesh(resaltadorGeo, resaltadorMat);
-  resaltadorLinea.position.set(0, 0, -0.18);
-  grupo.add(resaltadorLinea);
-
   const cantidadCompases = CONFIG.escenario.cantidadCompasesVentana;
   const alturaPentagrama =
     (CONFIG.escenario.lineasPentagrama - 1) * CONFIG.escenario.espacioEntreLineas;
@@ -309,7 +322,7 @@ function crearPentagramaInfinito3D(paleta) {
   compasesMesh.frustumCulled = false;
   grupo.add(compasesMesh);
 
-  return { grupo, banda, rieles, resaltadorLinea, compasesMesh };
+  return { grupo, banda, rieles, compasesMesh };
 }
 
 function crearDecoracionesTema3D(renderer, nivelConfig) {
@@ -336,6 +349,31 @@ function crearDecoracionesTema3D(renderer, nivelConfig) {
       rayo.rotation.z = ang - Math.PI / 2;
       astro.add(rayo);
     }
+    astro.position.set(20, 8.6, -21);
+    grupo.add(astro);
+  } else if (tema === 'aura') {
+    // Aura concéntrica dibujada con anillos rojos, blancos y negros
+    astro = new THREE.Group();
+    const nucleo = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(2.3, 1),
+      new THREE.MeshBasicMaterial({ color: 0xffffff })
+    );
+    astro.add(nucleo);
+    const aroNegro = new THREE.Mesh(
+      new THREE.TorusGeometry(3.0, 0.22, 6, 22),
+      new THREE.MeshBasicMaterial({ color: 0x0f0f14 })
+    );
+    astro.add(aroNegro);
+    const aroRojo = new THREE.Mesh(
+      new THREE.TorusGeometry(3.85, 0.16, 6, 20),
+      new THREE.MeshBasicMaterial({ color: 0xfca5a5 })
+    );
+    astro.add(aroRojo);
+    const aroBlanco = new THREE.Mesh(
+      new THREE.TorusGeometry(4.55, 0.12, 6, 18),
+      new THREE.MeshBasicMaterial({ color: 0xffffff })
+    );
+    astro.add(aroBlanco);
     astro.position.set(20, 8.6, -21);
     grupo.add(astro);
   } else if (tema === 'pirata') {
@@ -409,6 +447,51 @@ function crearDecoracionesTema3D(renderer, nivelConfig) {
         const nube = crearNubeLowPoly(0xffffff, 1.55);
         nube.position.set(10 + n * 22, 9.2 + (n % 2) * 1.1, -15);
         bloque.add(nube);
+      }
+    } else if (tema === 'aura') {
+      // Mural trasero estilo pintura de cera blanca y negra sobre rojo escarlata
+      const muralTex = crearTexturaMuralCeraAura(renderer);
+      const mural = new THREE.Mesh(
+        new THREE.PlaneGeometry(CICLO_DECORACION, 28),
+        new THREE.MeshBasicMaterial({ map: muralTex })
+      );
+      mural.position.set(CICLO_DECORACION * 0.5, 0, -23.5);
+      bloque.add(mural);
+
+      // Trazos inferiores de cera negra y blanca (ondulaciones sutiles)
+      const sueloRojo = new THREE.Mesh(
+        new THREE.BoxGeometry(CICLO_DECORACION + 12, 3.6, 4.4),
+        new THREE.MeshStandardMaterial({
+          color: 0x18181b,
+          roughness: 0.88,
+          flatShading: true,
+        })
+      );
+      sueloRojo.position.set(CICLO_DECORACION * 0.5, -9.8, -14.0);
+      bloque.add(sueloRojo);
+
+      for (let w = 0; w < 7; w++) {
+        const trazo = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.45, 0.55, 14, 6),
+          new THREE.MeshStandardMaterial({
+            color: w % 2 === 0 ? 0xffffff : 0xef4444,
+            roughness: 0.78,
+            flatShading: true,
+          })
+        );
+        trazo.rotation.z = Math.PI / 2;
+        trazo.position.set(8 + w * 16, -8.1, -12.2);
+        trazo.userData.yBase = -8.1;
+        trazo.userData.fase = w * 0.95;
+        bloque.add(trazo);
+        olas.push(trazo);
+      }
+
+      // Nubes/garabatos suaves en blanco y carbón en la parte superior
+      for (let n = 0; n < 5; n++) {
+        const nubeCera = crearNubeLowPoly(n % 2 === 0 ? 0xffffff : 0x1f1f26, 1.38);
+        nubeCera.position.set(11 + n * 22, 9.4 + (n % 2) * 0.8, -15.5);
+        bloque.add(nubeCera);
       }
     } else if (tema === 'verano') {
       const mar = new THREE.Mesh(
@@ -1282,7 +1365,415 @@ function crearMotivoLowPoly(tipo, renderer) {
       }
       break;
     }
+
+    /* Motivos artesanales estilo pintura de cera para la Fase 2: Aura (marc) */
+    case 'ninoCera': {
+      const tex = crearTexturaCartulinaCera(renderer, 256, 300, '#141418', '#ffffff', (ctx) => {
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 11;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        // Cabeza
+        ctx.beginPath();
+        ctx.arc(128, 86, 40, 0, Math.PI * 2);
+        ctx.stroke();
+        // Ojos y sonrisa
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.arc(114, 80, 7, 0, Math.PI * 2);
+        ctx.arc(142, 80, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(128, 88, 19, 0.2, Math.PI - 0.2);
+        ctx.stroke();
+        // Cuerpo y extremidades infantiles
+        ctx.beginPath();
+        ctx.moveTo(128, 126);
+        ctx.lineTo(128, 210);
+        ctx.moveTo(74, 152);
+        ctx.lineTo(128, 138);
+        ctx.lineTo(182, 148);
+        ctx.moveTo(128, 210);
+        ctx.lineTo(86, 268);
+        ctx.moveTo(128, 210);
+        ctx.lineTo(170, 268);
+        ctx.stroke();
+        // Corazón rojo de cera
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.arc(192, 92, 15, 0, Math.PI * 2);
+        ctx.arc(216, 92, 15, 0, Math.PI * 2);
+        ctx.moveTo(178, 98);
+        ctx.lineTo(204, 132);
+        ctx.lineTo(230, 98);
+        ctx.fill();
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(182, 148);
+        ctx.quadraticCurveTo(196, 136, 204, 132);
+        ctx.stroke();
+      });
+      const placa = new THREE.Mesh(
+        new THREE.BoxGeometry(1.55, 1.85, 0.14),
+        new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8 })
+      );
+      placa.rotation.z = -0.08;
+      g.add(placa);
+      break;
+    }
+
+    case 'guitarraSilla': {
+      const tex = crearTexturaCartulinaCera(renderer, 280, 300, '#141418', '#ef4444', (ctx) => {
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        // Silla dibujada en blanco
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 11;
+        ctx.beginPath();
+        ctx.moveTo(74, 88);
+        ctx.lineTo(74, 264);
+        ctx.moveTo(74, 184);
+        ctx.lineTo(198, 184);
+        ctx.lineTo(198, 264);
+        ctx.moveTo(74, 114);
+        ctx.lineTo(132, 114);
+        ctx.stroke();
+        // Guitarra apoyada en rojo y blanco
+        ctx.save();
+        ctx.translate(154, 142);
+        ctx.rotate(-0.32);
+        ctx.fillStyle = '#ef4444';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 8;
+        ctx.beginPath();
+        ctx.arc(0, 42, 42, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(0, 0, 29, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#141418';
+        ctx.beginPath();
+        ctx.arc(0, 12, 11, 0, Math.PI * 2);
+        ctx.fill();
+        // Mástil y clavijero
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 12;
+        ctx.beginPath();
+        ctx.moveTo(0, -24);
+        ctx.lineTo(0, -108);
+        ctx.stroke();
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(-13, -124, 26, 22);
+        ctx.restore();
+      });
+      const placa = new THREE.Mesh(
+        new THREE.BoxGeometry(1.75, 1.88, 0.14),
+        new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8 })
+      );
+      placa.rotation.z = 0.06;
+      g.add(placa);
+      break;
+    }
+
+    case 'bucleTemporal': {
+      const tex = crearTexturaCartulinaCera(renderer, 300, 220, '#991b1b', '#ffffff', (ctx) => {
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        // Bucle infinito con trazo doble blanco y negro tipo cera
+        ctx.strokeStyle = '#0f0f14';
+        ctx.lineWidth = 18;
+        ctx.beginPath();
+        ctx.moveTo(150, 110);
+        ctx.bezierCurveTo(100, 24, 28, 42, 34, 110);
+        ctx.bezierCurveTo(40, 178, 100, 196, 150, 110);
+        ctx.bezierCurveTo(200, 24, 272, 42, 266, 110);
+        ctx.bezierCurveTo(260, 178, 200, 196, 150, 110);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 8;
+        ctx.stroke();
+
+        // Pequeños trazos de movimiento
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.arc(150, 110, 74, -0.5, 0.45);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(150, 110, 74, Math.PI - 0.5, Math.PI + 0.45);
+        ctx.stroke();
+      });
+      const placa = new THREE.Mesh(
+        new THREE.BoxGeometry(1.9, 1.4, 0.14),
+        new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8 })
+      );
+      placa.rotation.z = -0.1;
+      g.add(placa);
+      break;
+    }
+
+    case 'tornadoCera': {
+      const tex = crearTexturaCartulinaCera(renderer, 250, 300, '#141418', '#ffffff', (ctx) => {
+        ctx.lineCap = 'round';
+        const anillos = [
+          { y: 54, rx: 86, ry: 20, color: '#ffffff', w: 11 },
+          { y: 92, rx: 70, ry: 17, color: '#ef4444', w: 10 },
+          { y: 128, rx: 56, ry: 15, color: '#ffffff', w: 9 },
+          { y: 162, rx: 43, ry: 13, color: '#ef4444', w: 9 },
+          { y: 196, rx: 32, ry: 11, color: '#ffffff', w: 8 },
+          { y: 228, rx: 22, ry: 8, color: '#ef4444', w: 7 },
+          { y: 256, rx: 12, ry: 5, color: '#ffffff', w: 6 },
+        ];
+        for (const a of anillos) {
+          ctx.strokeStyle = a.color;
+          ctx.lineWidth = a.w;
+          ctx.beginPath();
+          ctx.ellipse(125 + Math.sin(a.y * 0.04) * 14, a.y, a.rx, a.ry, -0.06, 0, Math.PI * 1.85);
+          ctx.stroke();
+        }
+      });
+      const placa = new THREE.Mesh(
+        new THREE.BoxGeometry(1.6, 1.92, 0.14),
+        new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8 })
+      );
+      placa.rotation.z = 0.09;
+      g.add(placa);
+      break;
+    }
+
+    case 'notaCera': {
+      const tex = crearTexturaCartulinaCera(renderer, 260, 260, '#991b1b', '#0f0f14', (ctx) => {
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        // Doble corchea gruesa blanca y roja
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 14;
+        ctx.beginPath();
+        ctx.ellipse(76, 192, 30, 22, -0.32, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(180, 174, 30, 22, -0.32, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(100, 186);
+        ctx.lineTo(100, 68);
+        ctx.lineTo(204, 48);
+        ctx.lineTo(204, 168);
+        ctx.stroke();
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = 11;
+        ctx.beginPath();
+        ctx.moveTo(102, 92);
+        ctx.lineTo(202, 72);
+        ctx.stroke();
+      });
+      const placa = new THREE.Mesh(
+        new THREE.BoxGeometry(1.6, 1.6, 0.14),
+        new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8 })
+      );
+      placa.rotation.z = -0.14;
+      g.add(placa);
+      break;
+    }
+
+    case 'fotoRecuerdo': {
+      const tex = crearTexturaCartulinaCera(renderer, 240, 280, '#ffffff', '#141418', (ctx) => {
+        // Marco tipo polaroid con garabato rojo/blanco/negro dentro
+        ctx.fillStyle = '#141418';
+        ctx.fillRect(22, 22, 196, 182);
+        // Paisaje de recuerdo dibujado con cera
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.arc(162, 74, 24, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 8;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(32, 164);
+        ctx.lineTo(86, 118);
+        ctx.lineTo(132, 152);
+        ctx.lineTo(182, 108);
+        ctx.lineTo(208, 138);
+        ctx.stroke();
+        // Rayas de pie de foto
+        ctx.strokeStyle = '#dc2626';
+        ctx.lineWidth = 8;
+        ctx.beginPath();
+        ctx.moveTo(46, 236);
+        ctx.lineTo(148, 236);
+        ctx.moveTo(166, 236);
+        ctx.lineTo(192, 236);
+        ctx.stroke();
+      });
+      const placa = new THREE.Mesh(
+        new THREE.BoxGeometry(1.5, 1.75, 0.14),
+        new THREE.MeshStandardMaterial({ map: tex, roughness: 0.72 })
+      );
+      placa.rotation.z = 0.13;
+      g.add(placa);
+      break;
+    }
+
+    case 'bocadilloPensamiento': {
+      const c = document.createElement('canvas');
+      c.width = 280;
+      c.height = 240;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#991b1b';
+      ctx.fillRect(0, 0, 280, 240);
+      // Nube de pensamiento blanca con contorno negro grueso
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#0f0f14';
+      ctx.lineWidth = 10;
+      const bolitas = [
+        [90, 96, 46],
+        [142, 74, 52],
+        [194, 98, 44],
+        [168, 130, 42],
+        [114, 128, 42],
+      ];
+      for (const [bx, by, br] of bolitas) {
+        ctx.beginPath();
+        ctx.arc(bx, by, br, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+      // Relleno interior limpio para unir la nube
+      ctx.beginPath();
+      for (const [bx, by, br] of bolitas) {
+        ctx.moveTo(bx + br - 4, by);
+        ctx.arc(bx, by, br - 4, 0, Math.PI * 2);
+      }
+      ctx.fill();
+      // Puntitos inferiores del pensamiento
+      for (const [dx, dy, dr] of [
+        [92, 186, 15],
+        [64, 214, 10],
+      ]) {
+        ctx.beginPath();
+        ctx.arc(dx, dy, dr, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+      // Garabato musical rojo dentro del pensamiento
+      ctx.strokeStyle = '#dc2626';
+      ctx.lineWidth = 9;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(106, 112);
+      ctx.quadraticCurveTo(132, 74, 152, 108);
+      ctx.quadraticCurveTo(168, 132, 186, 94);
+      ctx.stroke();
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      const placa = new THREE.Mesh(
+        new THREE.BoxGeometry(1.75, 1.5, 0.12),
+        new THREE.MeshStandardMaterial({ map: tex, roughness: 0.78 })
+      );
+      placa.rotation.z = -0.07;
+      g.add(placa);
+      break;
+    }
   }
 
   return g;
+}
+
+function crearTexturaCartulinaCera(renderer, w, h, fondo, borde, dibujarFn) {
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = fondo;
+  ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = borde;
+  ctx.lineWidth = 10;
+  ctx.lineJoin = 'round';
+  ctx.strokeRect(10, 10, w - 20, h - 20);
+  dibujarFn(ctx);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return tex;
+}
+
+function crearTexturaMuralCeraAura(renderer) {
+  const c = document.createElement('canvas');
+  c.width = 1024;
+  c.height = 512;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#b91c1c';
+  ctx.fillRect(0, 0, c.width, c.height);
+
+  // Textura sutil de trazos de cera roja más oscura/clara
+  for (let i = 0; i < 42; i++) {
+    ctx.strokeStyle = i % 2 === 0 ? 'rgba(153, 27, 27, 0.55)' : 'rgba(220, 38, 38, 0.45)';
+    ctx.lineWidth = 14 + (i % 5) * 4;
+    ctx.lineCap = 'round';
+    const x = (i * 73) % 1024;
+    const y = (i * 97) % 512;
+    ctx.beginPath();
+    ctx.moveTo(x - 45, y + 18);
+    ctx.lineTo(x + 65, y - 16);
+    ctx.stroke();
+  }
+
+  // Garabatos y símbolos de cera en blanco y negro (bucles, estrellas, ondas, notas)
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  for (let i = 0; i < 16; i++) {
+    const cx = 42 + ((i * 127) % 940);
+    const cy = 58 + ((i * 179) % 396);
+    const esBlanco = i % 2 === 0;
+    ctx.strokeStyle = esBlanco ? 'rgba(255, 255, 255, 0.45)' : 'rgba(15, 15, 20, 0.52)';
+    ctx.lineWidth = 5;
+    if (i % 4 === 0) {
+      // Espiral / bucle
+      ctx.beginPath();
+      ctx.arc(cx, cy, 24, 0, Math.PI * 1.8);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(cx + 2, cy, 12, Math.PI * 0.3, Math.PI * 2.1);
+      ctx.stroke();
+    } else if (i % 4 === 1) {
+      // Estrella dibujada a mano
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - 22);
+      ctx.lineTo(cx, cy + 22);
+      ctx.moveTo(cx - 22, cy);
+      ctx.lineTo(cx + 22, cy);
+      ctx.moveTo(cx - 14, cy - 14);
+      ctx.lineTo(cx + 14, cy + 14);
+      ctx.stroke();
+    } else if (i % 4 === 2) {
+      // Garabato zig-zag
+      ctx.beginPath();
+      ctx.moveTo(cx - 32, cy + 10);
+      ctx.lineTo(cx - 14, cy - 14);
+      ctx.lineTo(cx + 4, cy + 12);
+      ctx.lineTo(cx + 22, cy - 12);
+      ctx.lineTo(cx + 38, cy + 8);
+      ctx.stroke();
+    } else {
+      // Pequeño corazón / nota simple
+      ctx.beginPath();
+      ctx.arc(cx - 8, cy + 10, 9, 0, Math.PI * 2);
+      ctx.moveTo(cx + 1, cy + 10);
+      ctx.lineTo(cx + 1, cy - 20);
+      ctx.lineTo(cx + 18, cy - 14);
+      ctx.stroke();
+    }
+  }
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return tex;
 }
