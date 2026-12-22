@@ -70,7 +70,6 @@ export function crearHud(callbacks) {
   const btnFinal3Atras = document.getElementById('btn-final-3-atras');
   const finalPuntos = Array.from(document.querySelectorAll('[data-final-ir]'));
   const finalTracklists = document.getElementById('final-tracklists');
-  const finalSpotifyLinks = document.getElementById('final-spotify-links');
   const celebracion3D = crearCelebracion3D(document.getElementById('josep-celebracion-escena'));
 
   const DISCOS_FINALES = [
@@ -273,12 +272,46 @@ export function crearHud(callbacks) {
         cuerpo.appendChild(nota);
       }
 
+      if (disco.spotifyUrl) {
+        const filaSpotify = document.createElement('div');
+        filaSpotify.className = 'disco-spotify-fila';
+
+        const enlace = document.createElement('a');
+        enlace.href = disco.spotifyUrl;
+        enlace.target = '_blank';
+        enlace.rel = 'noopener noreferrer';
+        enlace.className = 'disco-spotify-link';
+        enlace.setAttribute(
+          'aria-label',
+          `Escuchar ${disco.album} de ${disco.artista} en Spotify (pestaña nueva)`
+        );
+        enlace.title = `Escuchar ${disco.album} de ${disco.artista} en Spotify`;
+
+        const iconoSpotify = crearIconoSpotifySvg('disco-spotify-icono');
+
+        const texto = document.createElement('span');
+        texto.className = 'disco-spotify-texto';
+        const prefijo = document.createTextNode('Escuchar ');
+        const albumNombre = document.createElement('strong');
+        albumNombre.textContent = `«${disco.album}»`;
+        const sufijo = document.createTextNode(' en Spotify');
+        texto.append(prefijo, albumNombre, sufijo);
+
+        const flechaExt = document.createElement('span');
+        flechaExt.className = 'disco-spotify-flecha';
+        flechaExt.setAttribute('aria-hidden', 'true');
+        flechaExt.textContent = '↗';
+
+        enlace.append(iconoSpotify, texto, flechaExt);
+        filaSpotify.appendChild(enlace);
+        cuerpo.appendChild(filaSpotify);
+      }
+
       details.append(summary, cuerpo);
       finalTracklists.appendChild(details);
     });
 
     tracklistsRenderizados = true;
-    renderizarEnlacesSpotifyFinales();
   }
 
   function crearIconoSpotifySvg(clase = 'final-spotify-svg') {
@@ -313,42 +346,6 @@ export function crearHud(callbacks) {
       svg.appendChild(path);
     }
     return svg;
-  }
-
-  function renderizarEnlacesSpotifyFinales() {
-    if (!finalSpotifyLinks) return;
-    finalSpotifyLinks.replaceChildren();
-
-    for (const disco of DISCOS_FINALES) {
-      const enlace = document.createElement('a');
-      enlace.href = disco.spotifyUrl;
-      enlace.target = '_blank';
-      enlace.rel = 'noopener noreferrer';
-      enlace.className = 'final-spotify-btn';
-      enlace.style.setProperty('--disco-color', disco.color);
-      enlace.setAttribute(
-        'aria-label',
-        `Escuchar ${disco.album} de ${disco.artista} en Spotify (pestaña nueva)`
-      );
-      enlace.title = `Escuchar ${disco.album} de ${disco.artista} en Spotify`;
-
-      const punto = document.createElement('span');
-      punto.className = 'final-spotify-color';
-      punto.setAttribute('aria-hidden', 'true');
-
-      const textos = document.createElement('span');
-      textos.className = 'final-spotify-textos';
-      const artista = document.createElement('strong');
-      artista.textContent = disco.artista;
-      const album = document.createElement('span');
-      album.className = 'final-spotify-album';
-      album.textContent = disco.album;
-      textos.append(artista, album);
-
-      const icono = crearIconoSpotifySvg('final-spotify-btn-icono');
-      enlace.append(punto, textos, icono);
-      finalSpotifyLinks.appendChild(enlace);
-    }
   }
 
   function mostrarPasoFinal(paso) {

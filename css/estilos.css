@@ -1551,116 +1551,6 @@ body {
   height: 100%;
 }
 
-.final-spotify-panel {
-  width: 100%;
-  margin-bottom: 8px;
-  padding: 6px 10px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  background: var(--sons-crema);
-  border: 3px solid var(--sons-azul-borde);
-  border-radius: 20px;
-  box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.75),
-    0 4px 0 var(--sons-azul);
-}
-
-.final-spotify-titulo {
-  margin: 0;
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.8rem;
-  font-weight: 800;
-  letter-spacing: 0.01em;
-  color: var(--sons-azul-texto);
-  padding-right: 4px;
-}
-
-.final-spotify-titulo-icono {
-  width: 19px;
-  height: 19px;
-  flex-shrink: 0;
-}
-
-.final-spotify-grid {
-  flex: 1;
-  min-width: 0;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.final-spotify-btn {
-  display: grid;
-  grid-template-columns: 9px minmax(0, 1fr) 19px;
-  align-items: center;
-  gap: 7px;
-  padding: 6px 9px;
-  background: #ffffff;
-  border: 2px solid var(--sons-azul-borde);
-  border-radius: 13px;
-  text-decoration: none;
-  text-align: left;
-  color: #000000;
-  box-shadow: 0 3px 0 rgba(13, 139, 217, 0.35);
-  transition: transform 0.14s cubic-bezier(0.16, 1, 0.3, 1),
-    background-color 0.14s ease,
-    box-shadow 0.14s ease;
-}
-
-.final-spotify-btn:hover {
-  background: #dcfce7;
-  transform: translateY(-2px);
-  box-shadow: 0 5px 0 rgba(29, 185, 84, 0.48);
-}
-
-.final-spotify-btn:active {
-  transform: translateY(1px);
-  box-shadow: 0 1px 0 rgba(13, 139, 217, 0.35);
-}
-
-.final-spotify-btn:focus-visible {
-  outline: 3px solid #000000;
-  outline-offset: 2px;
-}
-
-.final-spotify-color {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--disco-color, var(--sons-azul));
-  border: 1.5px solid rgba(0, 0, 0, 0.32);
-}
-
-.final-spotify-textos {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  line-height: 1.14;
-}
-
-.final-spotify-textos strong {
-  font-size: 0.78rem;
-  font-weight: 800;
-  color: #000000;
-}
-
-.final-spotify-album {
-  font-size: 0.65rem;
-  font-weight: 700;
-  color: var(--sons-azul-texto);
-  line-height: 1.12;
-}
-
-.final-spotify-btn-icono {
-  width: 19px;
-  height: 19px;
-  flex-shrink: 0;
-}
-
 .final-leyenda-discos {
   display: flex;
   flex-wrap: wrap;
@@ -1798,6 +1688,65 @@ body {
   color: #000000;
   font-style: italic;
   line-height: 1.4;
+}
+
+.disco-spotify-fila {
+  margin-top: 9px;
+  padding-top: 8px;
+  border-top: 1.5px dashed rgba(13, 139, 217, 0.32);
+  display: flex;
+  justify-content: flex-start;
+}
+
+.disco-spotify-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 13px 6px 9px;
+  background: #ffffff;
+  border: 2px solid var(--sons-azul-borde);
+  border-radius: 14px;
+  text-decoration: none;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #000000;
+  box-shadow: 0 3px 0 rgba(13, 139, 217, 0.35);
+  transition: transform 0.14s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.14s ease,
+    box-shadow 0.14s ease;
+}
+
+.disco-spotify-link:hover {
+  background: #dcfce7;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 0 rgba(29, 185, 84, 0.5);
+}
+
+.disco-spotify-link:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 rgba(13, 139, 217, 0.35);
+}
+
+.disco-spotify-link:focus-visible {
+  outline: 3px solid #000000;
+  outline-offset: 2px;
+}
+
+.disco-spotify-icono {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.disco-spotify-texto strong {
+  font-weight: 800;
+  color: #000000;
+}
+
+.disco-spotify-flecha {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--sons-azul-texto);
 }
 
 /* Pantalla 3: Despedida y redes sociales */
@@ -1961,30 +1910,14 @@ body {
     border-width: 3px;
   }
 
-  .final-spotify-panel {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 7px;
-    padding: 8px 9px 9px;
-    border-radius: 18px;
-  }
-
-  .final-spotify-titulo {
-    justify-content: center;
-    padding-right: 0;
-  }
-
-  .final-spotify-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 7px;
-  }
-
-  .final-spotify-btn {
-    padding: 6px 8px;
-  }
-
   .disco-canciones-lista {
     grid-template-columns: 1fr;
+  }
+
+  .disco-spotify-link {
+    width: 100%;
+    justify-content: space-between;
+    font-size: 0.78rem;
   }
 
   .final-equipo-mini {

@@ -219,27 +219,27 @@ class GestorAudio {
     this.nodosAplausos = [];
   }
 
-  // Música de victoria combinada con ovación de aplausos de final de concierto (equilibrada sin saturación)
+  // Música de victoria limpia al completar todos los discos (sin aplausos ni ovaciones)
   aplausos() {
     this.detenerAplausos();
     const ctx = this.asegurarContexto();
     if (!ctx) return;
 
     const ahora = ctx.currentTime;
-    const duracionTotal = 5.6;
+    const duracionTotal = 5.9;
 
-    // Bus maestro con compresor suave para equilibrar música + aplausos sin saturación
+    // Limitador/compresor suave para mantener la música de victoria nítida sin saturar
     const compresor = ctx.createDynamicsCompressor();
-    compresor.threshold.setValueAtTime(-14, ahora);
-    compresor.knee.setValueAtTime(18, ahora);
-    compresor.ratio.setValueAtTime(6, ahora);
-    compresor.attack.setValueAtTime(0.005, ahora);
-    compresor.release.setValueAtTime(0.22, ahora);
+    compresor.threshold.setValueAtTime(-6, ahora);
+    compresor.knee.setValueAtTime(12, ahora);
+    compresor.ratio.setValueAtTime(8, ahora);
+    compresor.attack.setValueAtTime(0.004, ahora);
+    compresor.release.setValueAtTime(0.2, ahora);
 
     const bus = ctx.createGain();
-    bus.gain.setValueAtTime(0.84, ahora);
-    bus.gain.setValueAtTime(0.84, ahora + duracionTotal - 0.55);
-    bus.gain.exponentialRampToValueAtTime(0.0001, ahora + duracionTotal + 0.12);
+    bus.gain.setValueAtTime(0.95, ahora);
+    bus.gain.setValueAtTime(0.95, ahora + duracionTotal - 0.6);
+    bus.gain.exponentialRampToValueAtTime(0.0001, ahora + duracionTotal + 0.15);
 
     bus.connect(compresor);
     compresor.connect(ctx.destination);
@@ -253,7 +253,7 @@ class GestorAudio {
       osc.frequency.setValueAtTime(freq, t0);
       gain.gain.setValueAtTime(0.0001, t0);
       gain.gain.linearRampToValueAtTime(ganancia, t0 + 0.018);
-      gain.gain.setValueAtTime(ganancia * 0.85, t0 + Math.max(0.025, dur * 0.45));
+      gain.gain.setValueAtTime(ganancia * 0.84, t0 + Math.max(0.025, dur * 0.45));
       gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
       osc.connect(gain);
       gain.connect(bus);
@@ -262,12 +262,12 @@ class GestorAudio {
       this.nodosAplausos.push(osc, gain);
     };
 
-    // 1. Acordes cálidos de fondo (Do -> Fa -> Sol -> Do final)
+    // 1. Acordes cálidos de victoria (Do -> Fa -> Sol -> Do final)
     const acordes = [
-      { inicio: 0.0, dur: 1.15, notas: [261.63, 329.63, 392.0], gan: 0.032 },
-      { inicio: 1.08, dur: 1.02, notas: [349.23, 440.0, 523.25], gan: 0.032 },
-      { inicio: 1.98, dur: 1.02, notas: [392.0, 493.88, 587.33], gan: 0.034 },
-      { inicio: 2.88, dur: 2.45, notas: [261.63, 329.63, 392.0, 523.25], gan: 0.036 },
+      { inicio: 0.0, dur: 1.15, notas: [261.63, 329.63, 392.0], gan: 0.024 },
+      { inicio: 1.08, dur: 1.02, notas: [349.23, 440.0, 523.25], gan: 0.024 },
+      { inicio: 1.98, dur: 1.02, notas: [392.0, 493.88, 587.33], gan: 0.026 },
+      { inicio: 2.88, dur: 2.9, notas: [261.63, 329.63, 392.0, 523.25], gan: 0.028 },
     ];
     for (const ac of acordes) {
       for (const freq of ac.notas) {
@@ -289,72 +289,17 @@ class GestorAudio {
       { freq: 1046.5, inicio: 2.02, dur: 0.34 },
       { freq: 1318.5, inicio: 2.38, dur: 0.32 },
       { freq: 1174.66, inicio: 2.66, dur: 0.24 },
-      { freq: 1046.5, inicio: 2.9, dur: 2.1 },
+      { freq: 1046.5, inicio: 2.9, dur: 2.2 },
     ];
     for (const n of melodia) {
-      tocarEnBus(n.freq, n.inicio, n.dur, 'triangle', 0.072);
-      tocarEnBus(n.freq * 2.0, n.inicio, n.dur * 0.72, 'sine', 0.018);
-    }
-
-    // 3. Cama ambiental cálida de público aplaudiendo
-    const ruidoLargo = this.crearBufferRuido(2.4);
-    const bed = ctx.createBufferSource();
-    bed.buffer = ruidoLargo;
-    bed.loop = true;
-
-    const bedFiltro = ctx.createBiquadFilter();
-    bedFiltro.type = 'bandpass';
-    bedFiltro.frequency.setValueAtTime(1200, ahora);
-    bedFiltro.Q.value = 0.78;
-
-    const bedGain = ctx.createGain();
-    bedGain.gain.setValueAtTime(0.0001, ahora);
-    bedGain.gain.linearRampToValueAtTime(0.068, ahora + 0.42);
-    bedGain.gain.setValueAtTime(0.066, ahora + 3.4);
-    bedGain.gain.exponentialRampToValueAtTime(0.0001, ahora + duracionTotal);
-
-    bed.connect(bedFiltro);
-    bedFiltro.connect(bedGain);
-    bedGain.connect(bus);
-    bed.start(ahora);
-    bed.stop(ahora + duracionTotal + 0.08);
-    this.nodosAplausos.push(bed, bedFiltro, bedGain);
-
-    // 4. Ráfagas escalonadas de palmas individuales con envolvente natural de ovación
-    const totalPalmas = 64;
-    for (let i = 0; i < totalPalmas; i++) {
-      const progreso = i / totalPalmas;
-      const retraso = 0.16 + progreso * 4.55 + (Math.random() - 0.5) * 0.14;
-      const retrasoSeguro = Math.max(0.08, retraso);
-      const t0 = ahora + retrasoSeguro;
-      const envolv = Math.sin(Math.min(1, retrasoSeguro / duracionTotal) * Math.PI);
-      const amp = (0.022 + Math.random() * 0.036) * (0.45 + envolv * 0.8);
-
-      const palm = ctx.createBufferSource();
-      palm.buffer = this.bufferRuido || ruidoLargo;
-      const offset = Math.random() * 0.35;
-
-      const filtro = ctx.createBiquadFilter();
-      filtro.type = 'bandpass';
-      filtro.frequency.value = 950 + Math.random() * 1700;
-      filtro.Q.value = 1.6 + Math.random() * 1.4;
-
-      const gain = ctx.createGain();
-      gain.gain.setValueAtTime(0.0001, t0);
-      gain.gain.linearRampToValueAtTime(amp, t0 + 0.007);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.055 + Math.random() * 0.045);
-
-      palm.connect(filtro);
-      filtro.connect(gain);
-      gain.connect(bus);
-      palm.start(t0, offset, 0.12);
-      this.nodosAplausos.push(palm, filtro, gain);
+      tocarEnBus(n.freq, n.inicio, n.dur, 'triangle', 0.068);
+      tocarEnBus(n.freq * 2.0, n.inicio, n.dur * 0.72, 'sine', 0.016);
     }
 
     const timerLimpieza = window.setTimeout(() => {
       this.nodosAplausos = [];
       this.timersAplausos = [];
-    }, (duracionTotal + 0.35) * 1000);
+    }, (duracionTotal + 0.4) * 1000);
     this.timersAplausos.push(timerLimpieza);
   }
 
