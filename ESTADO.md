@@ -1,6 +1,7 @@
 # Estado del proyecto
 
 ## Qué funciona
+- **Nueva portada inicial previa al flujo actual (`#pantalla-portada` / `FASES.PORTADA`)**: al abrir la web por primera vez aparece una portada visual de aventura adaptada a PC y móvil con la estética oficial de Sons Locals, que reúne arriba el **logo original (`Logo_814678e7.png`) junto al título *«En busca de Sons Locals»*** (revertido a su estilo limpio y legible con `Fraunces` en azul oscuro `#0f2942`, sin bordes gruesos ni efectos pesados), en el centro la **ilustración unificada de aventura musical** (`src/assets/images/portada_aventura_musical_1797951730421.jpg`) con **Josep Il·lusió** y las tres integrantes del **Equipo Sons Locals** juntos sobre el mapa territorial de la provincia de Castellón atravesado por un pentagrama mágico, notas musicales brillantes y vinilos flotando, y en la parte baja una tarjeta integrada con el texto exacto *«Acompaña a Josep Il·lusió, un apasionado de la música, en un viaje para descubrir todo el talento local que esconde la provincia de Castellón.»* y el botón **«Empezar a jugar»**, que activa el audio y pasa exactamente a la pantalla de introducción de la Fase 1 (Sanspok) con sus bocadillos e instrucciones intactas.
 - Pentagrama 3D infinito en las **4 fases** del GDD actualizado (*Odisea Funkypunk*, *AURA*, *Historias de verano* y *La garra del diablo*), con rieles, banda del pentagrama y líneas de compás reciclándose continuamente delante de Josep.
 - Generación continua e indefinida de discos enteros, notas musicales, cables rotos y vinilos rotos delante del jugador y limpieza automática por detrás sin fugas de memoria.
 - Velocidad y dificultad escaladas poco a poco tanto dentro de cada fase como entre los cuatro niveles (Fase 1 *Odisea Funkypunk*: `5.8→10.2`, Fase 2 *AURA*: `6.5→11.2`, Fase 3 *Historias de verano*: `7.2→12.4`, Fase 4 *La garra del diablo*: `8.0→13.8`), con densidad moderada de obstáculos y un corredor seguro garantizado.
@@ -36,6 +37,7 @@
 - *Historias de verano* (**ANDY BBY**) es **Fase 3** y *La garra del diablo* (**Linòpia**) es **Fase 4** (corrigiendo la errata de la pág. 5 del PDF donde se repetía «Fase 3» en prosa, siguiendo la tabla oficial de la pág. 4).
 - Los dibujos de cera de *Aura* se generan en tiempo de ejecución mediante `CanvasTexture` con espacio sRGB y filtrado anisotrópico para mantener nitidez, bajo peso y cero peticiones externas.
 - `js/hud.js` usa `NIVELES.length` de forma dinámica para todos los contadores de fase y gestiona la secuencia final únicamente cuando `estado.fase === FASES.VICTORIA_FINAL`.
+- La portada inicial (`FASES.PORTADA`) solo se muestra al cargar la web por primera vez (`crearEstadoInicial()`); pulsar **«Empezar a jugar»** activa el Web Audio API (`audio.establecerActivo(true)` + `audio.asegurarContexto()`) y pasa a `FASES.INICIO` sin modificar la pantalla de Sanspok ni el tutorial. Al reiniciar tras completar el juego (`reiniciarAventura`), se vuelve directamente a `FASES.INICIO`.
 - El encuadre del logo oficial `Logo_814678e7.png` se mantiene intacto mediante CSS (`.sons-logo-marco`).
 - La escena 3D de celebración (`js/celebracion3d.js`) se inicializa de forma perezosa solo al entrar en la Pantalla 2 final, se pausa al cambiar de paso o salir de `VICTORIA_FINAL`, vuelve a renderizar de inmediato tras cada redimensionado para evitar destellos en blanco, detecta renderizado por software (SwiftShader) para no saturar la CPU, y mantiene los 4 discos separados verticalmente en el mismo plano `Z` para garantizar simetría sin solapamientos.
 
@@ -54,4 +56,4 @@
 - Ninguno detectado hasta el momento.
 
 ## Siguiente paso
-- Republicar el juego y abrir la URL pública tanto en móvil como en ordenador para confirmar que el logo original de Sons Locals se ve nítido y sin icono de imagen rota en la cabecera, el tutorial y las pantallas de victoria y derrota.
+- Abrir la portada en PC y móvil para confirmar que el título *«En busca de Sons Locals»* vuelve a verse limpio, nítido y fácil de leer junto al logo original, manteniendo intactos la ilustración, la frase breve, el botón **«Empezar a jugar»** y el resto del juego.

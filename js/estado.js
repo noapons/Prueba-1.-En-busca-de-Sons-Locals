@@ -1,6 +1,7 @@
 import { CONFIG, NIVELES, obtenerNivelConfig } from './config.js';
 
 export const FASES = Object.freeze({
+  PORTADA: 'portada',
   INICIO: 'inicio',
   JUGANDO: 'jugando',
   VICTORIA_FASE: 'victoriaFase',
@@ -11,7 +12,7 @@ export const FASES = Object.freeze({
 export function crearEstadoInicial() {
   const nivel = obtenerNivelConfig(0);
   return {
-    fase: FASES.INICIO,
+    fase: FASES.PORTADA,
     indiceNivel: 0,
     vidas: CONFIG.jugador.vidasIniciales,
     discos: 0,
@@ -40,6 +41,7 @@ export function prepararNivel(estado, indiceNivel) {
 export function reiniciarAventura(estado) {
   const sonidoPrevio = estado.sonidoActivo;
   Object.assign(estado, crearEstadoInicial());
+  estado.fase = FASES.INICIO;
   estado.sonidoActivo = sonidoPrevio;
 }
 

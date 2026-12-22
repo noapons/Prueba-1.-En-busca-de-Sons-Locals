@@ -21,6 +21,7 @@ export function crearHud(callbacks) {
   const microBocadilloVidaTexto = document.getElementById('micro-bocadillo-vida-texto');
 
   const btnSonido = document.getElementById('btn-sonido');
+  const btnEmpezarPortada = document.getElementById('btn-empezar-portada');
   const btnTutorialContinuar = document.getElementById('btn-tutorial-continuar');
   const btnTutorialAtras = document.getElementById('btn-tutorial-atras');
   const btnJugar = document.getElementById('btn-jugar');
@@ -45,6 +46,7 @@ export function crearHud(callbacks) {
   };
 
   const pantallas = {
+    [FASES.PORTADA]: document.getElementById('pantalla-portada'),
     [FASES.INICIO]: document.getElementById('pantalla-inicio'),
     [FASES.VICTORIA_FASE]: document.getElementById('pantalla-victoria-fase'),
     [FASES.VICTORIA_FINAL]: document.getElementById('pantalla-victoria-final'),
@@ -164,7 +166,7 @@ export function crearHud(callbacks) {
   let timerOcultarVida = null;
   let tutorialPaso = 1;
   let finalPaso = 1;
-  let faseActual = FASES.INICIO;
+  let faseActual = FASES.PORTADA;
   let tracklistsRenderizados = false;
 
   function mostrarPasoTutorial(paso) {
@@ -426,6 +428,9 @@ export function crearHud(callbacks) {
     }
   });
 
+  btnEmpezarPortada?.addEventListener('click', () => {
+    if (callbacks.onEmpezarPortada) callbacks.onEmpezarPortada();
+  });
   btnJugar.addEventListener('click', callbacks.onIniciar);
   btnSiguienteFase.addEventListener('click', callbacks.onSiguienteFase);
   btnReiniciarTodo.addEventListener('click', () => {

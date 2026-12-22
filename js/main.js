@@ -133,7 +133,16 @@ function alternarSonido() {
   hud.actualizar(estado);
 }
 
+function entrarDesdePortada() {
+  estado.sonidoActivo = true;
+  audio.establecerActivo(true);
+  audio.asegurarContexto();
+  estado.fase = FASES.INICIO;
+  hud.actualizar(estado);
+}
+
 const hud = crearHud({
+  onEmpezarPortada: entrarDesdePortada,
   onIniciar: iniciarFaseActual,
   onSiguienteFase: avanzarASiguienteFase,
   onReiniciarAventura: reiniciarDesdeCero,

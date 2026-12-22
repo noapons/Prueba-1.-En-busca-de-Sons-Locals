@@ -34,6 +34,48 @@
   </head>
   <body>
     <div class="aplicacion tema-alicia" id="aplicacion">
+      <!-- Portada inicial previa al flujo del juego -->
+      <section
+        class="pantalla-portada"
+        id="pantalla-portada"
+        role="region"
+        aria-labelledby="titulo-portada"
+      >
+        <div class="portada-marco">
+          <header class="portada-cabecera">
+            <span class="sons-logo-marco sons-logo-portada">
+              <img
+                src="src/assets/images/Logo_814678e7.png"
+                alt="Sons Locals"
+                class="sons-logo-img"
+              />
+            </span>
+            <h1 class="portada-titulo" id="titulo-portada">En busca de Sons Locals</h1>
+          </header>
+
+          <figure class="portada-escena-aventura">
+            <img
+              src="src/assets/images/portada_aventura_musical_1797951730421.jpg"
+              alt="Ilustración de aventura musical con Josep Il·lusió y las tres integrantes del Equipo Sons Locals juntos sobre el mapa de la provincia de Castellón, rodeados por un pentagrama mágico, notas musicales brillantes y discos de vinilo flotando"
+              class="portada-escena-img"
+              width="1376"
+              height="768"
+              referrerpolicy="no-referrer"
+              decoding="async"
+            />
+          </figure>
+
+          <div class="portada-panel-inferior">
+            <p class="portada-texto">
+              Acompaña a Josep Il·lusió, un apasionado de la música, en un viaje para descubrir todo el talento local que esconde la provincia de Castellón.
+            </p>
+            <button type="button" class="boton-primario portada-boton-empezar" id="btn-empezar-portada">
+              Empezar a jugar
+            </button>
+          </div>
+        </div>
+      </section>
+
       <header class="barra-superior" aria-label="Información de partida">
         <div class="marca">
           <span class="sons-logo-marco sons-logo-hud">
@@ -131,6 +173,7 @@
             role="dialog"
             aria-modal="true"
             aria-labelledby="titulo-inicio"
+            hidden
           >
             <div class="tutorial-escena-dialogo">
               <div class="tutorial-personajes-ancla">
